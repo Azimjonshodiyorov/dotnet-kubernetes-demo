@@ -430,6 +430,10 @@ bash scripts/backup.sh
 - [Testing pyramid va performance](docs/guide/operations/02-testing.md)
 - [Runbook, incident, SLO va disaster recovery](docs/guide/operations/03-incident.md)
 
+## Engineering readiness
+
+See [acceptance gates](docs/standards/readiness.md) before using this starter for production. Identity settings use `Identity__Enabled`, `Identity__Authority` and `Identity__Audience`; legacy `Auth__Authority`, `Auth__Audience` and Development-only `Auth__LocalDemo` remain supported when canonical settings are absent.
+
 ## Enterprise engineering standards (2026)
 
-[Priority matrix and international references](docs/standards/README.md). Current .NET 8 runtime is out of support; [migration gate to .NET 10 LTS](docs/standards/dotnet-upgrade.md). This is a planned migration, not a completed upgrade.
+[Priority matrix and international references](docs/standards/README.md). The project targets .NET 10 LTS; [migration and validation gate](docs/standards/dotnet-upgrade.md). Build and runtime verification are still required.
