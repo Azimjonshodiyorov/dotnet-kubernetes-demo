@@ -21,6 +21,8 @@ builder.Services.AddSingleton(new ConnectionFactory
 });
 
 builder.Services.AddHostedService<OutboxWorker>();
+if (builder.Configuration.GetValue<bool>("Enterprise:JobsEnabled"))
+    builder.Services.AddHostedService<Demo.Worker.Services.Enterprise.EnterpriseJobs>();
 builder.Services.AddHttpClient("analytics", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["Analytics:Url"]!);

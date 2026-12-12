@@ -18,6 +18,10 @@ Local portal: run `python -m http.server 8090 --bind 127.0.0.1` in the repositor
 
 [Repository fayllar strukturasi](docs/architecture/repository-layout.md) — feature-based backend placement and stable infrastructure paths.
 
+## Universal Enterprise modules
+
+[Module implementation, setup and boundaries](docs/enterprise/modules.md) · [Repository layout](docs/architecture/repository-layout.md).
+
 ## Mundarija
 
 - [Umumiy arxitektura](#1-umumiy-arxitektura)

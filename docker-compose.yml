@@ -61,6 +61,7 @@ services:
       ConnectionStrings__Redis: redis:6379
       ASPNETCORE_ENVIRONMENT: Development
       Identity__Enabled: 'false'
+      Enterprise__LocalLab: 'true'
       OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4317
     depends_on: [pgbouncer, redis, clickhouse]
     ports:
@@ -73,6 +74,7 @@ services:
       Analytics__Url: http://clickhouse:8123/
       Analytics__Password: ${CLICKHOUSE_PASSWORD:-local_analytics_only}
       ConnectionStrings__Postgres: Host=pgbouncer;Maximum Pool Size=15;Database=demo;Username=demo;Password=${POSTGRES_PASSWORD}
+      Enterprise__JobsEnabled: 'true'
       RabbitMQ__Uri: amqp://demo:${RABBITMQ_PASSWORD}@rabbitmq:5672/
     depends_on: [pgbouncer, rabbitmq, clickhouse]
     restart: on-failure
