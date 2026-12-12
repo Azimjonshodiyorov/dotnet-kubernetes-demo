@@ -1,3 +1,9 @@
+using Demo.Application.Common;
+using Demo.Persistence.Auditing;
+using Demo.Application.Features.Schools;
+using Demo.Persistence.Contexts;
+using Demo.Persistence.Queries;
+using Microsoft.EntityFrameworkCore;
 using Demo.Application;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
@@ -12,6 +18,9 @@ public static class DependencyInjection
     {
         services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
         services.AddScoped<PostgresSchools>();
+        services.AddScoped<IRequestAudit, PostgresRequestAudit>();
+        services.AddScoped<ISchoolReadService, SchoolReadService>();
+        services.AddDbContext<DemoDbContext>(options => options.UseNpgsql(connectionString));
         services.AddScoped<ISchoolRepository>(provider =>
             provider.GetRequiredService<PostgresSchools>());
 

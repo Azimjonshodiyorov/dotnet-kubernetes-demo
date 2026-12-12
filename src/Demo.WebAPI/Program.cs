@@ -13,6 +13,7 @@ var app = builder.Build();
 app.UseMiddleware<RequestIdMiddleware>();
 app.UseExceptionHandler();
 app.UseRouting();
+app.UseMiddleware<RequestAuditMiddleware>();
 app.UseHttpMetrics();
 if (app.Configuration.GetValue("Identity:Enabled", true))
 {
