@@ -6,7 +6,15 @@
 
 Bu repository yangi loyihalarni boshlash, arxitektura qarorlarini tushunish va DevOps amaliyotini o'rganish uchun yaratilgan. School Catalog faqat almashtiriladigan biznes misolidir.
 
-> **Holat:** o'quv shabloni. Angular login, OIDC provayderi, real production infratuzilmasi va yakuniy runtime tekshiruvi talab etiladi. CI natijasini Actions bo'limidan tekshiring. AWS resurslarini yaratish pullik bo'lishi mumkin.
+> **Boshlash uchun** [amaliy qo‘llanma](docs/START-UZ.md) va [texnologiyalar holati](docs/guide/STATUS.md)ni oching. PostgreSQL katalogi umumiy. Tashkilotlar bo‘yicha ajratish `enterprise` sxemasida ishlaydi. Lokal demo, ixtiyoriy integratsiyalar va serverga o‘rnatish alohida sozlanadi.
+
+| Maqsad | Qayerdan boshlash kerak |
+|---|---|
+| Baza qurilishini ko‘rish | [20 jadval, 7 diagramma, indekslar, triggerlar, RLS va ClickHouse](docs/database/ARCHITECTURE-UZ.md) · [Haqiqiy sxemani tekshirish](database/inspect.sql) |
+| Yangi modul yaratish | [Qatlamlar va kod oqimi](docs/architecture.md) · [Yangi loyiha](docs/START-UZ.md) · [Angular](frontend/Demo.Angular/README.md) |
+| API va ruxsatlarni tushunish | [OIDC va Keycloak](docs/guide/backend/10-identity-implementation.md) · [Takroriy so‘rov](docs/guide/backend/12-idempotency-lab.md) · [Enterprise](docs/enterprise/modules.md) |
+| Ishlayotgan loyihada muammo topish | [Diagnostika jadvali](docs/troubleshooting.md) · [Grafana, Loki, Tempo va alertlar](observability/README.md) · [Tiklash](docs/OPERATIONS-UZ.md) |
+| Server tayyorlash | [Kubernetes, Helm va CI/CD](docs/deployment.md) · [AWS modullari](terraform/README.md) · [Tekshirish mezonlari](docs/standards/readiness.md) |
 
 **[Yangi loyiha yaratish va amaliy mashqlar](docs/START-UZ.md)** · [Lokal OpenAPI](http://localhost:8080/openapi/v1.json)
 
@@ -79,7 +87,7 @@ flowchart TB
 | Argo CD | GitOps | Git va cluster desired state |
 | Prometheus/Grafana | Metrics va dashboard | Yuklama va xatolarni ko'rish |
 | OTel/Tempo | Distributed tracing | Request yo'lini kuzatish |
-| Loki | Log storage | Markaziy log qidiruvi; shipping alohida talab etiladi |
+| Loki | Log storage | API va Worker loglarini Collector orqali qidirish |
 
 ## 2. Clean Architecture
 
@@ -210,7 +218,7 @@ docker compose ps
 bash scripts/smoke.sh
 ```
 
-PowerShell: `Copy-Item .env.example .env`. Git Bash orqali shell skriptlarni ishlatish mumkin.
+PowerShell orqali `./scripts/start.ps1` lokal parollarni yaratadi va Compose’ni ishga tushiradi. Keycloak va MinIO uchun `./scripts/start.ps1 -Identity -Storage`. Mavjud `.env` saqlanadi. Eski faylni [.env.example](.env.example) bilan solishtiring.
 
 | Manzil | Vazifasi |
 |---|---|
@@ -221,6 +229,7 @@ PowerShell: `Copy-Item .env.example .env`. Git Bash orqali shell skriptlarni ish
 | http://localhost:8080/metrics | Prometheus metrics |
 | http://localhost:9090 | Prometheus |
 | http://localhost:3000 | Grafana |
+| http://localhost:9093 | Alertmanager |
 
 ```bash
 curl -X POST http://localhost:8080/api/schools \
@@ -231,7 +240,7 @@ docker compose exec postgres psql -U demo -d demo -c "SELECT * FROM outbox;"
 docker compose exec postgres psql -U demo -d demo -c "SELECT * FROM processed_events;"
 ```
 
-Compose init SQL faqat yangi PostgreSQL volume uchun ishlaydi. Eski DBda 002_outbox.sql migratsiyasini alohida qo'llang; data volume o'chirish shart emas.
+Yangi volume barcha migratsiyalarni oladi. Mavjud baza uchun [migratsiya ketma-ketligi](docs/database/ARCHITECTURE-UZ.md) bo‘yicha yetishmayotgan fayllarni qo‘llang.
 
 ## 7. Kubernetes
 
@@ -276,13 +285,14 @@ bash scripts/build.sh
 kind load docker-image demo-api:local demo-frontend:local demo-worker:local
 # PostgreSQL, Redis, RabbitMQ cluster ichidan reachable bo'lishi kerak.
 # DBga barcha migrations SQL fayllarini qo'llang.
-# POSTGRES_CONNECTION, RABBITMQ_URI, REDIS_CONNECTION ni local envda sozlang.
+# docs/deployment.md bo‘yicha ikkala Secret va KUBE_CONTEXT ni tayyorlang.
+bash scripts/deploy.sh development --render
 bash scripts/deploy.sh development
 kubectl -n demo get pods,svc
 kubectl -n demo port-forward svc/frontend 4200:80
 ```
 
-Production overlay: registry images, haqiqiy hostname, TLS secret, metrics-server va ingress controller talab qiladi. ExternalSecret va Certificate optional manifestlar: operator va issuer/store o'rnatilgach moslashtiring. Helm alternativ usul, Kustomize bilan bir namespacega birgalikda deploy qilmang. Helm chart hozir API/frontendni qamraydi.
+Production uchun registry, DNS, TLS, metrics-server va ingress controller kerak. Helm va Kustomize API, frontend hamda Worker’ni qamraydi. Bitta muhit uchun bitta boshqaruv usulini tanlang.
 
 ## 8. CI/CD va GitOps
 
@@ -310,13 +320,13 @@ flowchart LR
   API[API] -->|metrics endpoint| PROM[Prometheus]
   API -->|OTLP traces| COL[OTel Collector]
   COL --> TEM[Tempo]
-  LOG[Application stdout] -. log agent required .-> LOKI[Loki]
+  LOG[API va Worker loglari] --> COL --> LOKI[Loki]
   PROM --> G[Grafana]
   TEM --> G
   LOKI --> G
 ```
 
-Metrics — nima sodir bo'ldi va qancha? Trace — qaysi request qayerda sekinlashdi? Log — aniq xato nima? Grafana orqali uchalasini bog'lash mumkin. Loki container mavjud, ammo stdout log shipping hali alohida sozlanadi.
+Prometheus API, Collector, PostgreSQL, Redis va RabbitMQ ko‘rsatkichlarini yig‘adi. API va Worker OTLP orqali loglarni Loki’ga, trace’larni Tempo’ga yuboradi. [Diagnostika misollari](observability/README.md).
 
 PromQL misollari (metric mavjudligini Prometheus UI orqali tekshiring):
 ```promql
@@ -353,7 +363,7 @@ dotnet restore Demo.sln
 dotnet build Demo.sln -c Release
 dotnet test tests/Demo.UnitTests
 dotnet test tests/Demo.ArchitectureTests
-# DEMO_TEST_POSTGRES ni test DBga sozlang
+# Testcontainers uchun Docker kerak
 dotnet test tests/Demo.IntegrationTests
 ```
 
@@ -363,7 +373,7 @@ dotnet test tests/Demo.IntegrationTests
 - Smoke test: API health, POST, GET, metrics; CI consumer natijasini ham tekshiradi.
 - Secrets: .env commit qilinmaydi, productionda secret store ishlating.
 - Auth/RBAC, rate limit, threat model, TLS, backup restore, vulnerability remediation — production oldidan majburiy review.
-- Lokal Compose anonim ishlaydi. Production API uchun Auth__Authority va Auth__Audience majburiy.
+- Standart lokal rejim anonim. Serverda `Identity__Authority` va `Identity__Audience` ni sozlang.
 
 ## 12. Yangi loyihaga moslashtirish
 

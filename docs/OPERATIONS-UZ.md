@@ -2,17 +2,20 @@
 
 ## Eski PostgreSQL 16 bazasini yangilash
 
-Yangi volume uchun migratsiyalar avtomatik ishlaydi. Eski bazada 001 va 002 qo‘llanganini va zaxiradan tiklash mumkinligini tekshiring. Mavjud .env ichiga CLICKHOUSE_PASSWORD qo‘shing. Avvalgi PostgreSQL va RabbitMQ parollarini saqlang. Quyidagi buyruqlar repo ildizidan bajariladi.
+Yangi volume uchun migratsiyalar avtomatik ishlaydi. Eski bazada [sxema inventari](../database/inspect.sql) orqali mavjud obyektlarni [migratsiyalar ro‘yxati](database/ARCHITECTURE-UZ.md) bilan solishtiring. Zaxiradan tiklashni sinang. Mavjud .env ga [.env.example](../.env.example) dagi yetishmagan kalitlarni kiriting. Avvalgi PostgreSQL va RabbitMQ parollarini saqlang. Quyidagi misol faqat 001 va 002 qo‘llangan lokal baza uchun.
 
 ~~~powershell
 docker compose stop api worker
 docker compose up -d --wait postgres
-docker compose exec -T postgres psql -U demo -d demo -v ON_ERROR_STOP=1 -f /docker-entrypoint-initdb.d/003_catalog.sql
-# Migratsiya muvaffaqiyatli tugagach
+$pending = Get-ChildItem database/migrations/*.sql | Where-Object Name -ge '003_' | Sort-Object Name
+foreach ($file in $pending) {
+    docker compose exec -T postgres psql -U demo -d demo -v ON_ERROR_STOP=1 -f "/docker-entrypoint-initdb.d/$($file.Name)"
+    if ($LASTEXITCODE) { throw $file.Name }
+}
 docker compose up --build -d
 ~~~
 
-Birinchi yuklash mavjud maktablarni analytics_pending ga qo‘yadi. Katta bazada vaqt va disk sarfini stagingda o‘lchang. PostgreSQL va ClickHouse volume’larini birga boshqaring. Yangilashda down -v ishlatmang.
+Har bir faylni alohida nazorat qiling. Oldin bajarilgan migratsiyalarni ro‘yxatdan chiqaring. Ikkala 003 fayli ham kerak. 003_catalog mavjud maktablarni analytics_pending ga qo‘yadi. 007 kvotalarni qayta hisoblaydi, 008 xabar yetkazilgan kanallarni saqlaydi, 009 qidiruv indekslarini quradi. Katta bazada vaqt va disk sarfini stagingda o‘lchang. Yangilashda down -v ishlatmang.
 
 ## Tizimni tekshirish
 
@@ -21,7 +24,7 @@ Birinchi yuklash mavjud maktablarni analytics_pending ga qo‘yadi. Katta bazada
 3. AnalyticsWorker 500 tagacha yozuvni ClickHouse ga jo‘natadi. Muvaffaqiyatli javobdan keyin navbatni tozalaydi. Bir xil ID takrori FINAL bilan bir marta hisoblanadi. Hisobot 100 ta eng yirik hududni qaytaradi. Hozir faqat yangi maktab qo‘shish qo‘llanadi. Update/delete joriy etilsa versiya va o‘chirish hodisasini ham kiriting.
 4. Yordam panelida maktab deb yozing. Qidiruv text va ixtiyoriy tag bilan yoki 768 elementli embedding bilan ishlaydi. Importda bo‘sh vektor SQL NULL bo‘lsin. Savol va qidiruv vektorlarini bir xil model bilan yarating. Model avtomatik ishga tushmaydi.
 5. MCP klientida Streamable HTTP manzili http://localhost:8080/mcp. catalog_help vositasiga text parametrini bering. U faqat yordam yozuvlarini o‘qiydi. Lokal rejimdan tashqarida access token kerak.
-6. Prometheus da up{job="collector"} va up{job="demo-api"} qiymati 1 bo‘lishi kerak. /alerts sahifasida Collector uzilishi, span yetkazish xatolari va navbatning to‘lishi tekshiriladi. Tashqi xabar yuborish uchun Alertmanager ulang.
+6. Prometheus da up{job="collector"} va up{job="demo-api"} qiymati 1 bo‘lishi kerak. [Monitoring](../observability/README.md) orqali alertlarni tekshiring. Tashqi xabar uchun Alertmanager receiver sozlang.
 
 ~~~powershell
 Invoke-RestMethod http://localhost:8080/api/catalog/regions

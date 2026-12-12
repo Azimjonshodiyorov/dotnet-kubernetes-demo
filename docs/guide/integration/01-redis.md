@@ -22,4 +22,4 @@ Key prefix tenant/version bilan; TTL jitter; null caching qisqa; distributed loc
 Hit/miss, Redis down, stale cache, parallel write va key isolation test.
 
 ## Repositorydagi amaliy manba
-[Manbani ochish](../../../src/Demo.Infrastructure/CachedSchools.cs). Bu fayl namuna yoki amaldagi kod bo'lishi mumkin; [holat jadvali](../STATUS.md) orqali farqlang.
+[Redis dekoratori](../../../src/Demo.Infrastructure/Features/Schools/CachedSchools.cs) · [V1 yozuvidan so‘ng keshni tozalash](../../../src/Demo.Infrastructure/Features/Schools/CacheInvalidatingSchoolCreator.cs)

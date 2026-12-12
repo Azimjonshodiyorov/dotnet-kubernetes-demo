@@ -17,7 +17,7 @@ flowchart TD
 RED rate/errors/duration; USE utilization/saturation/errors. Trace span/correlation. Structured logs, no credentials, cardinality budget. Alert SLO burn rate va actionable owner.
 
 ## Yangi loyihada qanday qo'llanadi?
-Prometheus scrape; Grafana datasource; OTel OTLP; Loki log agent alohida. Dashboard p95, 5xx, RPS, saturation; alerts routing va runbook.
+[Monitoring qo‘llanmasi](../../../observability/README.md) bo‘yicha Collector’ni API va Worker’ga ulang. Prometheus metrikalarni, Loki OTLP loglarini, Tempo trace’larni oladi. Alertmanager qabul qiluvchisini muhitga moslang.
 
 ## Qanday tekshiriladi?
 Generate requests, inspect trace, induce staging error, alert fire/recover.

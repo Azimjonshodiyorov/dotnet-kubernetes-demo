@@ -1,7 +1,37 @@
-# Testcontainers va WireMock
+# Tekshiruvlar
 
-Integration test PostgreSQL container yaratadi va SQL SELECT 1 bajaradi. WireMock 503 external endpointni simulyatsiya qiladi. Bu hali to'liq repository transaction yoki resilience policy test emas. Docker daemon talab etiladi.
+Repo ildizida Docker talab qilmaydigan testlarni bajaring.
 
-dotnet test tests/Demo.IntegrationTests -c Release
+~~~powershell
+dotnet restore Demo.sln
+dotnet build Demo.sln -c Release -m:1 --no-restore
+dotnet test Demo.sln -c Release --no-build -m:1 --filter "FullyQualifiedName!~PostgresTests&FullyQualifiedName!~EnterpriseStoreTests&FullyQualifiedName!~EnterpriseRlsTests"
+python -B -m unittest discover -s platform/tests -v
+node --check platform/app.js
+Set-Location frontend/Demo.Angular
+npm ci
+npm test
+npm run build
+~~~
 
-Grafana API RED dashboard: request rate, errors, p95 latency, scrape health. Prometheus rule files ikki alert beradi. Metric names va job labelni real scrape natijasidan tekshiring. Alertmanager notification routing hali sozlanmagan.
+2026-12-12 dagi lokal natija — .NET yig‘ilishi 0 xato va 0 ogohlantirish, Docker’siz 27 ta .NET testi, 8 ta Angular testi va 5 ta Python testi o‘tdi. Angular CLI bevosita Node 24 orqali chaqirildi. JWT va API testlari sun’iy imzo va xotiradagi repository’dan foydalanadi. WireMock tashqi HTTP javobini taqlid qiladi. OIDC testlari brauzer va haqiqiy Keycloak orasidagi to‘liq siklni qamramaydi.
+
+Repo ildizidagi quyidagi buyruqlar konfiguratsiyani klasterga jo‘natmasdan ko‘radi. Compose va uchta Kustomize overlay lokal renderdan o‘tdi. Terraform format tekshiruvi o‘tdi. Providerlar to‘liq yuklanmagani uchun `terraform validate` yakunlanmadi.
+
+~~~bash
+docker compose config -q
+docker compose -f docker-compose.yml -f docker/optional/storage.compose.yaml -f docker/optional/keycloak.compose.yaml config -q
+kubectl kustomize k8s/overlays/development
+kubectl kustomize k8s/overlays/staging
+kubectl kustomize k8s/overlays/production
+~~~
+
+## Docker bilan alohida bosqich
+
+~~~bash
+dotnet test Demo.sln -c Release
+docker compose up -d --build
+bash scripts/smoke.sh
+~~~
+
+Bu bosqich lokal sessiyada yakunlanmadi. Testcontainers vaqtinchalik PostgreSQL ochadi. `EnterpriseStoreTests` biznes amallarini, `EnterpriseRlsTests` tenant izolatsiyasini sinaydi. Smoke testi anonim lokal bazaga `Smoke-*` yozuvini qo‘shadi, readiness, katalog, metrika, yordam qidiruvi, RabbitMQ natijasi va ClickHouse hisobotini tekshiradi. Login, MinIO, tashqi xabarlar, yuklama, PITR, Helm deploy va cloud muhiti alohida tekshiriladi.

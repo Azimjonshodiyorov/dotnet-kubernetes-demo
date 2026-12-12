@@ -34,4 +34,4 @@
 - [DORA](https://dora.dev/)
 - [C4 model](https://c4model.com/)
 
-Current repo CI is failing; do not mark this template production-ready.
+[Local evidence](../guide/operations/05-test-labs.md) and [release gates](readiness.md). Verify the target commit in CI before release.

@@ -15,7 +15,7 @@ flowchart TD
 OIDC identity uchun, OAuth2 delegated access uchun. API issuer/audience/signature/expiry tekshiradi. RBAC role, ABAC tenant/resource attributes. JWT ichida maxfiy ma'lumot saqlamang. Object-level authorization majburiy.
 
 ## Yangi loyihada qanday qo'llanadi?
-Keycloak yoki Entra ID kabi IdP tanlang. API AddAuthentication().AddJwtBearer(...) va AddAuthorization policy. Authorization default deny; public endpoint aniq AllowAnonymous. Refresh token rotation IdPda. Demo API auth hali ulanmagan.
+[Keycloak va Angular PKCE](10-identity-implementation.md) oqimidan boshlang. API JWT’ni tekshiradi va permission talab qiladi. Tenant a’zoligi PostgreSQL’da tekshiriladi. Ochiq endpointlarni alohida belgilang.
 
 ## Qanday tekshiriladi?
 401, 403, boshqa tenant ID, expired/wrong audience token, privilege escalation negative tests.

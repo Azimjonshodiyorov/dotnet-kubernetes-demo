@@ -8,17 +8,21 @@ Abuse va overload vaqtida resurslarni himoya qiladi.
 ## Vizual ishlash prinsipi
 ```mermaid
 flowchart TD
- Client --> Gateway --> Limiter --> API
+ Client --> Authentication --> Limiter
+ Limiter -->|Ruxsat| API
+ Limiter -->|Limit tugadi| R[HTTP 429]
 ```
 
 ## Qanday ishlaydi?
-Fixed window sodda, sliding window yumshoqroq, token bucket burst, concurrency limiter inflight so'rovni cheklaydi. 429 va Retry-After. Pod-local limit global emas.
+Har bir API jarayoni bir daqiqalik qat’iy vaqt oralig‘ida har bir kalit uchun 120 ta so‘rovga ruxsat beradi. Kalit sifatida foydalanuvchining `sub` qiymati olinadi. U bo‘lmasa, `RemoteIpAddress` ishlatiladi. Navbat yo‘q. Limitdan oshgan so‘rovga API 429 qaytaradi va kutish vaqti ma’lum bo‘lsa, uni `Retry-After` sarlavhasida yuboradi.
+
+`/health/live`, `/health/ready` va `/metrics` bu limitdan chiqarilgan. Bir vaqtda bajarilayotgan so‘rovlar soni uchun alohida chegara o‘rnatilmagan.
 
 ## Yangi loyihada qanday qo'llanadi?
-Hozirgi demo 120/min/IP per process. Production gateway yoki Redis distributed algorithm; authenticated user/tenant key. Trusted proxy va NATni hisobga oling. Health endpointni alohida ichki policyga ajrating.
+Bir nechta pod uchun yagona kvota kerak bo‘lsa, uni gateway’da yoki umumiy hisoblagich orqali boshqaring. NAT yoki proksi ortidagi anonim mijozlar bitta IP limitini bo‘lishishi mumkin. IP sarlavhalarini faqat ishonchli proksidan qabul qiling.
 
 ## Qanday tekshiriladi?
-Limit chegarasi, burst, ikki pod, NAT va retry-after test.
+Ajratilgan lokal muhitda bitta jarayonga bir xil kalit bilan bitta vaqt oralig‘ida 121 ta katalog so‘rovi yuboring. Boshqa trafik bo‘lmasa, 121-so‘rov 429 qaytarishi kerak. `Retry-After` qiymatini va keyingi oraliqda so‘rov yana o‘tishini tekshiring.
 
 ## Repositorydagi amaliy manba
-[Manbani ochish](../../../src/Demo.WebAPI/Program.cs). Bu fayl namuna yoki amaldagi kod bo'lishi mumkin; [holat jadvali](../STATUS.md) orqali farqlang.
+[Limit sozlamalari](../../../src/Demo.WebAPI/Extensions/ServiceCollectionExtensions.cs) · [Middleware tartibi va istisnolar](../../../src/Demo.WebAPI/Program.cs)

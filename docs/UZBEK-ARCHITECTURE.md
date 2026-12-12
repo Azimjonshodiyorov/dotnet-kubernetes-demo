@@ -26,7 +26,7 @@ graph TD
 
 ## 3. Request lifecycle
 Browser → NGINX → Controller → Application → Cache → Persistence → PostgreSQL.
-GET: Redis hit bo'lsa DBga bormaydi; miss bo'lsa DBdan olib 30 soniya cache qiladi.
+Eski GET /api/schools Redis’da 30 soniyagacha saqlanadi. Angular ishlatadigan GET /api/v1/schools ro‘yxatni PostgreSQL’dan Dapper orqali sahifalab oladi.
 POST: Domain tekshiradi, maktab va outbox bir transactionda yoziladi. Cache invalidation best effort. Worker eventni RabbitMQga publish qiladi, confirm oladi, DBda sent belgilaydi. Consumer processed_events ga idempotent INSERT qiladi, keyin ACK.
 At-least-once delivery duplicate bo'lishi mumkin. Cache 30 soniyagacha eskirishi mumkin (parallel read/write race). Worker polling o'quv namunasi; productionda backoff, dead-letter, poison-message siyosati va monitoring kerak.
 
@@ -54,7 +54,7 @@ At-least-once delivery duplicate bo'lishi mumkin. Cache 30 soniyagacha eskirishi
 
 ## 5. SQL
 migrations — schema evolyutsiyasi; functions — reusable SQL; views — read model; indexes — query tezligi; seed — sintetik ma'lumot.
-Compose init faqat yangi DB volume uchun. Eski DBga 002_outbox.sql ni alohida qo'llang. Productionda migration job va migration history ishlating.
+Compose init yangi DB volume uchun. [Baza arxitekturasi](database/ARCHITECTURE-UZ.md) barcha migratsiyalar va ularning tartibini ko‘rsatadi. Production’da alohida migration job va tarixni yuriting.
 
 ## 6. Yangi loyiha yaratish
 1. Repo fork/clone yoki GitHub Settings orqali Template repository belgilang.

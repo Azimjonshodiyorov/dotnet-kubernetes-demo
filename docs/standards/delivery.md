@@ -10,5 +10,5 @@ flowchart LR
 - GitOps: reviewed desired state; avoid unreviewed production sync; rollback compatible with DB migrations.
 - DORA: track delivery throughput and instability from real deployment/incident data, not individual productivity.
 - SLSA level claims require actual evidence; a workflow alone does not establish compliance.
-Current repo CI failed. SBOM/signing, branch rules and publishing are not implemented by this guide.
+The source repository includes manual image publishing, SBOM and signing workflows. Verify the run for the exact revision and configure branch protections in the target repository.
 Sources: https://slsa.dev/ and https://dora.dev/

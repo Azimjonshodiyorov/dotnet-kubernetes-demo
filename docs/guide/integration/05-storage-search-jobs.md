@@ -18,7 +18,7 @@ flowchart TD
 MinIO object key/metadata DB; presigned URL va upload size/type. Search index DBdan eventual consistent projection. Hangfire persistent jobs; SignalR reconnect va scale-out.
 
 ## Yangi loyihada qanday qo'llanadi?
-Optional Compose MinIO/OpenSearch bor; adapterlar hali ulanmagan. Job idempotency, retries va distributed locks; SignalR authorization group membership; search reindex alias.
+[MinIO arxivi](07-object-storage.md) admin uchun ixtiyoriy. Enterprise hisobotlarini PostgreSQL navbati va Worker bajaradi. Katalog qidiruvi PostgreSQL’da. OpenSearch alohida laboratoriya, Hangfire va SignalR esa arxitektura variantlari.
 
 ## Qanday tekshiriladi?
 Object access, orphan cleanup, reindex, duplicate job va reconnect test.

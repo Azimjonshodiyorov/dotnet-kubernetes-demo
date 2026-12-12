@@ -22,4 +22,4 @@ ref/core/auth/audit/integration/reporting schema chegaralari. FK ustunlarini que
 Duplicate, orphan, concurrent write, tenant isolation, delete behavior test.
 
 ## Repositorydagi amaliy manba
-[Manbani ochish](../../../database/examples/enterprise_schema.sql). Bu fayl namuna yoki amaldagi kod bo'lishi mumkin; [holat jadvali](../STATUS.md) orqali farqlang.
+[Amaldagi baza, ER diagrammalar va barcha ustunlar](../../database/ARCHITECTURE-UZ.md). Yuqoridagi Region va Enrollment sxemasi [alohida normalizatsiya mashqi](../../../database/examples/enterprise_schema.sql).

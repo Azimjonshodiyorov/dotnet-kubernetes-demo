@@ -14,9 +14,9 @@ The target is a reusable and verified starter, not a numerical self-rating. A ga
 ## Remaining work (not yet validated)
 - Confirm build and runtime after foundation corrections; inspect CI and secret-scan logs.
 - Add generated-template smoke coverage and full dependency tests.
-- Complete one identity configuration contract across deployment examples; test Keycloak and browser login.
+- Test the shared Identity configuration against a real issuer, including browser login and logout.
 - Add outbox batch/consumer reliability tests including duplicates, poison messages, outage and recovery.
 - Evaluate trusted forwarded headers and distributed rate limiting against real cluster topology.
 - Verify migrations, Helm/Kustomize, observability, GitOps and backup/restore in isolated environments.
-- Add optional feature selection and deterministic module scaffolding only after a stable baseline.
+- Verify optional integrations separately from the platform planner and its four-file feature generator.
 - No cloud resources should be provisioned automatically by these checks.

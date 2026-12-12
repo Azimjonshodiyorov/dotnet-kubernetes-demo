@@ -13,5 +13,5 @@ flowchart LR
 - Secrets: environment/secret store; no credentials in logs, Git, image or Terraform outputs. Rotate and audit.
 - Transport: TLS, trusted proxy, explicit CORS; cookie-based sessions require CSRF defense.
 - Verify: unauthorized 401, forbidden 403, cross-tenant request, expired token, injection, mass assignment and abuse tests.
-- Current demo: authentication not implemented; public deployment prohibited until controls verified.
+- [OIDC and JWT](../guide/backend/10-identity-implementation.md) are configured separately from the anonymous local profile. Verify provider claims and tenant isolation in staging.
 Source: https://github.com/OWASP/ASVS

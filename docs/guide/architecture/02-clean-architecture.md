@@ -23,4 +23,4 @@ Yangi feature: entity → command/query → validator → repository port → SQ
 Domain assembly tashqi Demo projectlariga reference qilmasin; Application Infrastructurega reference qilmasin.
 
 ## Repositorydagi amaliy manba
-[Manbani ochish](../../../src/Demo.Application/Schools.cs). Bu fayl namuna yoki amaldagi kod bo'lishi mumkin; [holat jadvali](../STATUS.md) orqali farqlang.
+[Schools use case](../../../src/Demo.Application/Features/Schools/Schools.cs) · [Holat jadvali](../STATUS.md)

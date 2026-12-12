@@ -24,10 +24,12 @@ Har bir bo'limning vazifasi, o'zgartiriladigan joyi va tekshiruv usuli.
 | Demo.Domain | Business invariant | Yangi business model |
 | Demo.Application | Use case / interfaces | Yangi business flow |
 | Demo.Persistence | SQL/transaction | Database change |
-| Demo.Infrastructure | Redis adapter | External integration |
+| Demo.Infrastructure | Redis, S3, Telegram, SMTP va ClickHouse HTTP | Tashqi integratsiya |
 | Demo.Shared | Message contracts | Contract version |
 | Demo.Worker | Outbox/consumer | Retry/message policy |
 | database/migrations | Schema evolution | DB structure change |
+| [database/inspect.sql](../database/inspect.sql) | Amaldagi sxema, rollar, ustunlar va cheklovlar | [ERD](database/ARCHITECTURE-UZ.md) bilan solishtirish |
+| [scripts/start.ps1](../scripts/start.ps1) | .env yaratish va profil tanlash | Keycloak yoki MinIO ulash |
 | database/functions | Reusable SQL | DB calculation |
 | database/views | Read models | Reporting |
 | database/indexes | Query access paths | EXPLAIN evidence |
@@ -61,7 +63,7 @@ Har bir bo'limning vazifasi, o'zgartiriladigan joyi va tekshiruv usuli.
 | cd-dev.yml / cd-prod.yml | Manual deploy existing image | Env policy |
 | security-scan.yml | Dependency checks | Security policy |
 | scripts/build.sh | Build solution/images | Image/project names |
-| scripts/deploy.sh | Secret and Kustomize apply | Cluster/env |
+| scripts/deploy.sh | Kustomize render va rollout | Cluster/env, oldindan tayyorlangan Secret |
 | scripts/rollback.sh | Undo deployment revision | Recovery |
 | scripts/backup.sh | PostgreSQL dump | Backup policy |
 | scripts/cleanup.sh | Stop local containers, retain volumes | Local housekeeping |

@@ -1,12 +1,21 @@
-# Idempotency-Key lab
-```mermaid
-sequenceDiagram
- Client->>API: POST + Idempotency-Key
- API->>DB: Claim unique actor/operation/key
- API->>DB: Insert school + outbox + response
- DB-->>API: Commit
- Client->>API: Retry same key + payload
- API->>DB: Read committed response
- API-->>Client: Same school ID
-```
-POST /api/v1/schools requires Idempotency-Key. Same actor/key/payload returns stored entity; different payload returns 409. Response traceId is per request. Legacy POST remains non-idempotent. V1 write bypasses Redis decorator; existing legacy list cache can remain stale until 30-second TTL. The retention cleanup SQL is manual; do not run until clients agree on retry window. For multi-issuer identity scope actor by issuer and subject, and add tenant policy. Test concurrent same key, different hash, rollback, and expiry.
+# Bir xil so‘rovni ikki marta yuborish
+
+Anonim lokal muhitda quyidagi PowerShell misoli faqat bitta maktab yaratishi kerak.
+
+~~~powershell
+$headers = @{ 'Idempotency-Key' = [guid]::NewGuid().ToString() }
+$req = @{
+    Uri = 'http://localhost:8080/api/v1/schools'
+    Method = 'Post'
+    Headers = $headers
+    ContentType = 'application/json'
+    Body = '{"name":"Atlas","region":"Navoiy"}'
+}
+$first = Invoke-RestMethod @req
+$second = Invoke-RestMethod @req
+$first.data.id -eq $second.data.id
+~~~
+
+Kutilgan natija `True`. Har bir javobning `traceId` maydoni alohida. Kalitni saqlab, regionni o‘zgartirsangiz `409` qaytadi. So‘rov muddati o‘tib ketsa, aynan avvalgi kalit va body bilan qayta yuboring. Yangi amal uchun yangi kalit oling. Kalit uzunligi 128 belgigacha, amal muddati 24 soat. `POST /api/schools` eski yo‘li dublikatlarni ajratmaydi. Redis yoqilganda ikkala yozish yo‘li ham ro‘yxat keshini bekor qiladi.
+
+Boshqa loyihada kalitga tenant va issuer chegarasini qo‘shing. Tranzaksiyani majburan bekor qilish, parallel so‘rov, expiry hamda takroriy event holatlarini ajratilgan bazada tekshiring.

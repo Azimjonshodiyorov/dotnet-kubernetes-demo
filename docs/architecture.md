@@ -1,16 +1,48 @@
-# Architecture and lab guide
+# So‘rovdan hisobotgacha
 
-Browser → frontend NGINX → API Service → ASP.NET Core → PostgreSQL.
-Domain holds business rules, Application owns use cases, Infrastructure implements persistence, API is composition root.
+~~~mermaid
+flowchart LR
+  UI[Angular] --> N[NGINX] --> API[ASP.NET Core]
+  UI -. PKCE .-> ID[Keycloak]
+  API --> R[Redis]
+  API --> B[PgBouncer] --> P[(PostgreSQL)]
+  P --> O[OutboxWorker] --> Q[RabbitMQ]
+  Q --> C[Consumer] --> P
+  P --> W[AnalyticsWorker] --> CH[(ClickHouse)]
+  API --> CH
+  API -. arxiv .-> S[MinIO yoki S3]
+  API --> T[OTel Collector]
+  O --> T
+  T --> L[Loki]
+  T --> D[Tempo]
+  M[Prometheus] --> API
+  G[Grafana] --> M
+  G --> L
+  G --> D
+~~~
 
-## Local lab
-Install Docker Compose v2. Copy .env.example to .env and replace the password with an alphanumeric local password. Run docker compose up --build -d. UI: http://localhost:4200; API: http://localhost:8080/api/schools; Grafana: http://localhost:3000; Prometheus: http://localhost:9090. Run bash scripts/smoke.sh. PostgreSQL initialization executes only on a fresh volume. Never delete a volume containing valuable data.
+## Bitta maktab yaratish
 
-## Kubernetes
-Use a local kind cluster. Build demo-api:local, demo-worker:local and demo-frontend:local with the two Dockerfiles, then kind load docker-image demo-api:local demo-worker:local demo-frontend:local. Provision a PostgreSQL instance reachable from the cluster and apply database/migrations/001_init.sql there. Set POSTGRES_CONNECTION in your local shell, run bash scripts/deploy.sh development, then kubectl -n demo port-forward svc/frontend 4200:80.
-Production overlay requires registry-hosted versioned images (replace local image references), metrics-server, ingress controller, real hostname and TLS secret. Do not expose this unauthenticated demo publicly. Use an authenticated API, secret manager, backups, network policies and security review first.
+1. [Angular](../frontend/Demo.Angular/src/catalog/catalog.component.ts) `POST /api/v1/schools` bilan `Idempotency-Key` yuboradi. [Interceptor](../frontend/Demo.Angular/src/auth/auth-session.ts) access tokenni faqat o‘z originidagi API uchun qo‘shadi.
+2. [Program.cs](../src/Demo.WebAPI/Program.cs) request ID, audit, HTTP metrika, xatolar, autentifikatsiya, limit va avtorizatsiyani ulaydi. Kirish yoqilganida yozish uchun `schools.write` va `sub` kerak.
+3. [Persistence](../src/Demo.Persistence/Features/Schools/IdempotentSchoolCreator.cs) validatorni chaqiradi. Kalit, maktab, outbox va qayta beriladigan javob bir tranzaksiyada saqlanadi. Trigger `analytics_pending` yozuvini yaratadi. Commitdan keyin Redis ro‘yxati bekor qilinadi.
+4. [OutboxWorker](../src/Demo.Worker/Services/OutboxWorker.cs) qatorni `SKIP LOCKED` bilan oladi. Broker tasdiqlagach `sent_at` yoziladi. Consumer hodisa ID sini `processed_events` da takrorlamaydi va `notification_outbox` yaratadi. Baza yozuvi muvaffaqiyatli bo‘lgach ACK beradi.
+5. [AnalyticsWorker](../src/Demo.Worker/Services/AnalyticsWorker.cs) alohida navbatdan ClickHouse’ni yangilaydi. Katalog yozuvi tayyor bo‘lganida hisobot biroz ortda qolishi mumkin.
 
-## Current scope
-PostgreSQL create/list use case, Angular UI, health checks, Prometheus metrics and OTLP tracing are implemented. Redis and RabbitMQ are provisioned locally for later exercises but not wired into request processing. No full CRUD, authentication, transactional outbox, worker, Loki, or cloud deployment validation yet. Package versions are demo pins, not a security certification. Terraform creates billable resources only if explicitly applied. CI and real cluster execution must be verified.
+## O‘qish yo‘lini tanlash
 
-Worker currently emits heartbeat logs only. Persistence is separated from infrastructure. Optional network policy, external secret and certificate manifests require explicit installation.
+| Manzil | Ma’lumot manbasi | Farqi |
+|---|---|---|
+| `GET /api/v1/schools` | Dapper + PostgreSQL | Nom yoki hudud, `page`, `pageSize`, `descending`, `hasMore` |
+| `GET /api/schools` | Redis → PostgreSQL | Umumiy ro‘yxat, 30 soniyalik TTL. Katta jadval uchun sahifali yo‘lni tanlang |
+| `POST /api/catalog/search` | PostgreSQL full text, teg, pgvector | Matn yoki 768 o‘lchamli tayyor vektor. Embedding modeli alohida |
+| `GET /api/catalog/notifications` | `catalog_notifications` | Oxirgi 10 ta umumiy hodisa |
+| `GET /api/catalog/regions` | ClickHouse | Hududlar kesimida 100 tagacha satr |
+| `/mcp` | `catalog_help` | Matnli yordam qidiruvi, o‘qish ruxsati |
+| `/api/enterprise/*` | EnterpriseStore + PostgreSQL | Tenant, a’zolik, rol va tranzaksiya |
+
+## Kod chegaralari
+
+Domain invariantlarni, Application DTO va interfeyslarni, Persistence SQL va tranzaksiyani, Infrastructure Redis va tashqi adapterlarni saqlaydi. WebAPI HTTP va DI uchun, Worker fon vazifalari uchun javobgar. Shared servislararo xabar shaklini beradi. [CatalogController](../src/Demo.WebAPI/Controllers/Catalog/CatalogController.cs) kichik qidiruv va hisobot so‘rovlarini bevosita bajaradi. Boshqa loyihaga mustaqil ko‘chiriladigan use case uchun [Schools](../src/Demo.Application/Features/Schools/Schools.cs) va [ISchoolRepository](../src/Demo.Application/Features/Schools/ISchoolRepository.cs) juftligidan boshlang.
+
+[Baza ERD](database/ARCHITECTURE-UZ.md) · [Yangi modul](START-UZ.md) · [Fayllar](FILE-GUIDE.md) · [Muammo topish](troubleshooting.md)

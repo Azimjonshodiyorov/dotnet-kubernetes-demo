@@ -28,7 +28,7 @@ Kutilgan xatolar Result.Failure(code,message). Noma'lum DB yoki runtime xatosi e
 FluentValidation use-case chegarasida ishlaydi, Domain esa invariantni o'zi saqlaydi. DTO validator DB unique constraint o'rnini bosmaydi. Parallel requestlarda unique index kerak.
 
 ## Middleware
-Request ID response headerga yoziladi; exception handler stack traceni yashiradi; metrics so'rovlarni sanaydi; rate limiter 120 request/minute/IP per process. Bir nechta podda global quota emas; gateway yoki distributed limiter kerak. Trusted proxy sozlanmaguncha client IPga ishonmang. Health/metrics productionda internal endpoint bo'lishi kerak.
+Javobdagi `X-Request-Id` so‘rovni loglardan topishga yordam beradi. Xato tafsilotlaridagi stack trace mijozga berilmaydi. Har bir API jarayoni [so‘rovlar limitini](../guide/backend/05-rate-limiting.md) foydalanuvchining `sub` qiymati, u bo‘lmasa ulanish IP manzili bo‘yicha hisoblaydi. Har bir kalitga bir daqiqada 120 ta so‘rov ajratiladi. Serverda health va metrics manzillariga kirishni ichki tarmoq bilan cheklang.
 
 ## Telegram
 INotificationSender port va TelegramSender adapter mavjud. Token/ChatId real qiymati repositoryga yozilmaydi. Adapter hozir avtomatik chaqirilmaydi. Yangi featureda DI orqali HttpClient BaseAddress https://api.telegram.org/ va secret config bilan register qiling. Telegram token URL pathda bo'lgani uchun HTTP request URL loggingni o'chiring yoki redakt qiling; HttpClient telemetryda ham token chiqmasin. Xabarni background queue orqali yuboring, requestni Telegramga bog'lab qo'ymang. Retry POST duplicate notification yaratishi mumkin; notification outbox va dedup strategiyasi kerak. Faqat ruxsat berilgan chatga test yuboring.
