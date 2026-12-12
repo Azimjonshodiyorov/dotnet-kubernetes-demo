@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace Demo.Persistence.Features.Enterprise;
 
-public sealed partial class EnterpriseStore(NpgsqlDataSource dataSource) : IEnterpriseStore
+public sealed partial class EnterpriseStore(NpgsqlDataSource dataSource, bool requireRls = false) : IEnterpriseStore
 {
     private sealed record Operation(string Role, bool Writes, string Sql);
     private static Operation GetOperation(EnterpriseAction action) =>
@@ -16,10 +16,17 @@ public sealed partial class EnterpriseStore(NpgsqlDataSource dataSource) : IEnte
         var operation = GetOperation(action);
         await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
+        await EnterpriseSecurity.SetTenant(connection,transaction,scope.TenantId,cancellationToken);
+        if (requireRls)
+        {
+            await using var guard = new NpgsqlCommand(EnterpriseSecurity.ApiRoleCheck,connection,transaction);
+            if (await guard.ExecuteScalarAsync(cancellationToken) is not true)
+                throw new EnterpriseException(503,"Enterprise database runtime role is not safe.");
+        }
         await using var membership = new NpgsqlCommand("""
             SELECT m.role FROM enterprise.member m JOIN enterprise.tenant t ON t.id=m.tenant_id
             WHERE m.tenant_id=@tenant AND m.subject=@actor AND m.active AND t.active
-            FOR SHARE OF m,t
+            FOR SHARE OF m
             """, connection, transaction);
         BindScope(membership, scope);
         if (await membership.ExecuteScalarAsync(cancellationToken) is not string role || !Allows(role, operation.Role))

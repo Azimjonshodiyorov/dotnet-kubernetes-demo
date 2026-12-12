@@ -22,7 +22,14 @@ builder.Services.AddSingleton(new ConnectionFactory
 
 builder.Services.AddHostedService<OutboxWorker>();
 if (builder.Configuration.GetValue<bool>("Enterprise:JobsEnabled"))
+{
+    var jobsConnection = builder.Configuration.GetConnectionString("EnterpriseJobs");
+    if (!builder.Environment.IsDevelopment() && string.IsNullOrWhiteSpace(jobsConnection))
+        throw new InvalidOperationException("A separate EnterpriseJobs database connection is required.");
+    builder.Services.AddKeyedSingleton<NpgsqlDataSource>("enterprise-jobs", (_,_) =>
+        NpgsqlDataSource.Create(jobsConnection ?? postgres));
     builder.Services.AddHostedService<Demo.Worker.Services.Enterprise.EnterpriseJobs>();
+}
 builder.Services.AddHttpClient("analytics", client =>
 {
     client.BaseAddress = new Uri(builder.Configuration["Analytics:Url"]!);

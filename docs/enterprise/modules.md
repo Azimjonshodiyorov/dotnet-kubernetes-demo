@@ -28,6 +28,8 @@ New volumes apply migration during initialization; the lab seed is always explic
 | Quota / billing | Atomic document quota | Metering, subscriptions and invoices |
 | Admin dashboard | Scoped counters | Real-time operational metrics and full UX |
 
-Lists use bounded keyset pages. Authorization is application-enforced, not PostgreSQL RLS; database roles and RLS need review before production. SQL is parameterized and fixed by operation; no arbitrary SQL endpoint. Document quota uses row locking; cross-tenant IDs never bypass tenant scope. A single quota row and aggregate counts may become bottlenecks under large loads. No scale, compliance or production readiness claim.
+Lists use bounded keyset pages. Migration 006 adds forced PostgreSQL RLS. The API sets a transaction-local tenant context and rejects unsafe runtime roles outside Development. Configure a separate ConnectionStrings:Enterprise login granted enterprise_api; configure ConnectionStrings:EnterpriseJobs with enterprise_jobs for the worker. Do not grant either login schema ownership, superuser, BYPASSRLS or CREATEROLE. Apply migration and provision initial tenant as an authorized migration administrator. Test pool reuse and cross-tenant writes before release. SQL is parameterized and fixed by operation; no arbitrary SQL endpoint. Document quota uses row locking; cross-tenant IDs never bypass tenant scope. A single quota row and aggregate counts may become bottlenecks under large loads. No scale, compliance or production readiness claim.
 
 The new module code is a functional baseline intended for isolated testing; runtime checks, UI login, advanced providers and scale tests are outstanding. See docs/standards/readiness.md.
+
+The RLS integration test is separate from existing API tests; no successful runtime test is claimed yet.

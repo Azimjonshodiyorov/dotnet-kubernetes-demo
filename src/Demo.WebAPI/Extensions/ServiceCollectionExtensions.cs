@@ -32,7 +32,8 @@ public static class ServiceCollectionExtensions
         var postgres = configuration.GetConnectionString("Postgres")
             ?? throw new InvalidOperationException("Postgres connection is required.");
 
-        services.AddPersistence(postgres);
+        services.AddPersistence(postgres, configuration.GetConnectionString("Enterprise"),
+            requireEnterpriseRls: !environment.IsDevelopment());
         services.AddInfrastructure<PostgresSchools>(configuration.GetConnectionString("Redis"));
         services.AddDemoIdentity(configuration, environment);
         services.AddOpenApi();

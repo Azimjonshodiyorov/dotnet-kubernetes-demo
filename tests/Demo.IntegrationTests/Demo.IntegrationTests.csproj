@@ -15,4 +15,7 @@
   <ItemGroup>
     <None Include="../../database/migrations/005_enterprise.sql" Link="005_enterprise.sql" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
+  <ItemGroup>
+    <None Include="../../database/migrations/006_enterprise_rls.sql" Link="006_enterprise_rls.sql" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
 </Project>

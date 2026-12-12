@@ -17,11 +17,14 @@ public static class DependencyInjection
 {
     public static IServiceCollection AddPersistence(
         this IServiceCollection services,
-        string connectionString)
+        string connectionString, string? enterpriseConnection = null, bool requireEnterpriseRls = false)
     {
         services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
         services.AddScoped<PostgresSchools>();
-        services.AddScoped<IEnterpriseStore, EnterpriseStore>();
+        services.AddKeyedSingleton<NpgsqlDataSource>("enterprise", (_,_) =>
+            NpgsqlDataSource.Create(enterpriseConnection ?? connectionString));
+        services.AddScoped<IEnterpriseStore>(provider => new EnterpriseStore(
+            provider.GetRequiredKeyedService<NpgsqlDataSource>("enterprise"),requireEnterpriseRls));
         services.AddScoped<IIdempotentSchoolCreator, IdempotentSchoolCreator>();
         services.AddScoped<IRequestAudit, PostgresRequestAudit>();
         services.AddScoped<ISchoolReadService, SchoolReadService>();
