@@ -23,5 +23,6 @@
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.0" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.3.0" />
     <PackageVersion Include="WireMock.Net" Version="1.7.3" />
+    <PackageVersion Include="AWSSDK.S3" Version="3.7.414.3" />
   </ItemGroup>
 </Project>

@@ -1,5 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
+    <ProjectReference Include="../Demo.Infrastructure/Demo.Infrastructure.csproj" />
     <ProjectReference Include="../Demo.Shared/Demo.Shared.csproj" />
     <PackageReference Include="Npgsql" />
     <PackageReference Include="RabbitMQ.Client" />
