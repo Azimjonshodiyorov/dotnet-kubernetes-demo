@@ -1,0 +1,22 @@
+# Optional audit policy; requires Kyverno. Review findings before enforcement.
+apiVersion: kyverno.io/v1
+kind: ClusterPolicy
+metadata:
+  name: demo-disallow-privileged
+spec:
+  background: true
+  validationFailureAction: Audit
+  rules:
+    - name: no-privileged-containers
+      match:
+        any:
+          - resources:
+              kinds: [Pod]
+              namespaces: [demo]
+      validate:
+        message: Privileged containers are not allowed.
+        pattern:
+          spec:
+            containers:
+              - =(securityContext):
+                  =(privileged): false

@@ -1,0 +1,33 @@
+# Reference only: requires separate consumer Deployment and KEDA CRDs.
+apiVersion: keda.sh/v1alpha1
+kind: TriggerAuthentication
+metadata:
+  name: rabbit-consumer-auth
+  namespace: demo
+spec:
+  secretTargetRef:
+    - parameter: host
+      name: demo-secret
+      key: RabbitMQ__Uri
+---
+apiVersion: keda.sh/v1alpha1
+kind: ScaledObject
+metadata:
+  name: rabbit-consumer
+  namespace: demo
+spec:
+  scaleTargetRef:
+    name: rabbit-consumer
+  minReplicaCount: 0
+  maxReplicaCount: 10
+  pollingInterval: 15
+  cooldownPeriod: 60
+  triggers:
+    - type: rabbitmq
+      metadata:
+        protocol: amqp
+        queueName: demo.school.created
+        mode: QueueLength
+        value: "100"
+      authenticationRef:
+        name: rabbit-consumer-auth
