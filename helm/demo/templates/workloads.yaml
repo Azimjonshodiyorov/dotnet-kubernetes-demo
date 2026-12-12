@@ -1,0 +1,42 @@
+{{- range $name, $port := dict "api" 8080 "frontend" 80 }}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ $name }}
+spec:
+  replicas: {{ if eq $name "api" }}{{ $.Values.api.replicas }}{{ else }}1{{ end }}
+  selector:
+    matchLabels: {app: {{ $name }}}
+  template:
+    metadata:
+      labels: {app: {{ $name }}}
+    spec:
+      containers:
+        - name: {{ $name }}
+          image: {{ (index $.Values $name).image | quote }}
+          imagePullPolicy: IfNotPresent
+          ports: [{containerPort: {{ $port }}}]
+          resources:
+            requests: {cpu: 100m, memory: 128Mi}
+            limits: {cpu: 500m, memory: 512Mi}
+          {{- if eq $name "api" }}
+          envFrom:
+            - secretRef:
+                name: {{ $.Values.secretName }}
+          readinessProbe:
+            httpGet: {path: /health/ready, port: 8080}
+          livenessProbe:
+            httpGet: {path: /health/live, port: 8080}
+          {{- end }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  selector: {app: {{ $name }}}
+  ports:
+    - port: {{ $port }}
+      targetPort: {{ $port }}
+{{- end }}

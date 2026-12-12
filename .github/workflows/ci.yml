@@ -1,0 +1,21 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet build src/Demo.Api/Demo.Api.csproj -c Release
+      - run: dotnet test tests/Demo.Tests/Demo.Tests.csproj -c Release
+      - run: cp .env.example .env
+      - run: docker compose up --build -d
+      - run: bash scripts/smoke.sh
+      - if: failure()
+        run: docker compose logs
+      - if: always()
+        run: docker compose down -v

@@ -1,0 +1,2 @@
+# Optional AWS lab
+This example provisions a VPC, NAT gateway and private-endpoint EKS cluster. It is not needed for local kind. AWS resources cost money; review terraform init, validate and plan before any apply. Run kubectl from a connected network with appropriate IAM permissions. PostgreSQL, ingress, registry and secret management are separate prerequisites. Module pins and AWS compatibility must be verified before applying. No resources have been provisioned.

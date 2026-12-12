@@ -1,0 +1,6 @@
+api:
+  image: demo-api:local
+  replicas: 2
+frontend:
+  image: demo-frontend:local
+secretName: demo-secret
