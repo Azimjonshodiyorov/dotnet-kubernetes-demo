@@ -1,3 +1,5 @@
+using Demo.Application.Common;
+using Demo.Infrastructure.Notifications;
 using Demo.Worker.Services;
 using Npgsql;
 using RabbitMQ.Client;
@@ -28,5 +30,36 @@ builder.Services.AddHttpClient("analytics", client =>
 });
 if (!string.IsNullOrWhiteSpace(builder.Configuration["Analytics:Url"]))
     builder.Services.AddHostedService<AnalyticsWorker>();
+
+// Providers are disabled unless an operator explicitly enables them.
+if (builder.Configuration.GetValue<bool>("Notifications:Enabled"))
+{
+    var token = builder.Configuration["Telegram:Token"];
+    var chatId = builder.Configuration["Telegram:ChatId"];
+
+    if (!string.IsNullOrWhiteSpace(token) && !string.IsNullOrWhiteSpace(chatId))
+    {
+        builder.Services.AddSingleton<INotificationSender>(_ =>
+            new TelegramSender(
+                new HttpClient { BaseAddress = new Uri("https://api.telegram.org/") },
+                token,
+                chatId));
+    }
+
+    var smtpHost = builder.Configuration["Smtp:Host"];
+
+    if (!string.IsNullOrWhiteSpace(smtpHost))
+    {
+        builder.Services.AddSingleton<INotificationSender>(_ =>
+            new EmailSender(
+                smtpHost,
+                builder.Configuration.GetValue("Smtp:Port", 587),
+                builder.Configuration["Smtp:Username"] ?? throw new InvalidOperationException("SMTP username required."),
+                builder.Configuration["Smtp:Password"] ?? throw new InvalidOperationException("SMTP password required."),
+                builder.Configuration["Smtp:Recipient"] ?? throw new InvalidOperationException("SMTP recipient required.")));
+    }
+
+    builder.Services.AddHostedService<NotificationWorker>();
+}
 
 await builder.Build().RunAsync();

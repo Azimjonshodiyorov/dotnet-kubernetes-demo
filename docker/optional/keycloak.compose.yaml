@@ -1,0 +1,11 @@
+# Local identity lab. Never use start-dev in production.
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.1.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:?Set admin user}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set admin password}
+    ports: ["127.0.0.1:8180:8080"]
+    volumes:
+      - ./keycloak/realm.json:/opt/keycloak/data/import/demo-realm.json:ro

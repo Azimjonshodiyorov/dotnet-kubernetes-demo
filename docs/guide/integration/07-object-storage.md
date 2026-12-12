@@ -1,0 +1,2 @@
+# S3 / MinIO adapter
+IObjectStorage is an Application port. S3ObjectStorage uses AWS SDK with MinIO-compatible endpoint settings. Register IAmazonS3 with AmazonS3Config ServiceURL and ForcePathStyle=true, secret access keys, and S3ObjectStorage with existing private bucket. This is opt-in adapter code, not an exposed upload endpoint. Enforce ownership, content size/type, malware scan, random object keys, encryption and metadata transaction before exposing file APIs.

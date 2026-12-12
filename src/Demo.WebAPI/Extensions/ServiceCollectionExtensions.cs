@@ -1,17 +1,14 @@
+using Demo.WebAPI.Authorization;
 using System.Threading.RateLimiting;
 using Demo.Application;
-using Demo.Application.Features.Schools;
 using Demo.Infrastructure;
 using Demo.Persistence;
 using Demo.WebAPI.Filters;
 using Demo.WebAPI.HealthChecks;
 using Demo.WebAPI.Middlewares;
-using FluentValidation;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
-using Npgsql;
 using OpenTelemetry.Trace;
-using StackExchange.Redis;
 
 namespace Demo.WebAPI.Extensions;
 
@@ -19,7 +16,8 @@ public static class ServiceCollectionExtensions
 {
     public static IServiceCollection AddDemoServices(
         this IServiceCollection services,
-        IConfiguration configuration)
+        IConfiguration configuration,
+        IHostEnvironment environment)
     {
         services.AddControllers(options =>
         {
@@ -29,10 +27,15 @@ public static class ServiceCollectionExtensions
         services.AddProblemDetails();
         services.AddExceptionHandler<ExceptionHandler>();
 
-        services.AddScoped<Schools>();
-        services.AddScoped<IValidator<CreateSchool>, CreateSchoolValidator>();
+        services.AddApplication();
 
-        AddPersistence(services, configuration);
+        var postgres = configuration.GetConnectionString("Postgres")
+            ?? throw new InvalidOperationException("Postgres connection is required.");
+
+        services.AddPersistence(postgres);
+        services.AddInfrastructure<PostgresSchools>(configuration.GetConnectionString("Redis"));
+        services.AddDemoIdentity(configuration, environment);
+        services.AddOpenApi();
         AddRequestRateLimiter(services);
 
         services.AddHealthChecks()
@@ -49,38 +52,6 @@ public static class ServiceCollectionExtensions
         });
 
         return services;
-    }
-
-    private static void AddPersistence(
-        IServiceCollection services,
-        IConfiguration configuration)
-    {
-        var connectionString = configuration.GetConnectionString("Postgres")
-            ?? throw new InvalidOperationException("Postgres connection is required.");
-
-        services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
-        services.AddScoped<PostgresSchools>();
-
-        var redis = configuration.GetConnectionString("Redis");
-
-        if (string.IsNullOrWhiteSpace(redis))
-        {
-            services.AddScoped<ISchoolRepository>(provider =>
-                provider.GetRequiredService<PostgresSchools>());
-
-            return;
-        }
-
-        var options = ConfigurationOptions.Parse(redis);
-        options.AbortOnConnectFail = false;
-
-        services.AddSingleton<IConnectionMultiplexer>(_ =>
-            ConnectionMultiplexer.Connect(options));
-
-        services.AddScoped<ISchoolRepository>(provider =>
-            new CachedSchools(
-                provider.GetRequiredService<PostgresSchools>(),
-                provider.GetRequiredService<IConnectionMultiplexer>()));
     }
 
     private static void AddRequestRateLimiter(IServiceCollection services)

@@ -5,6 +5,7 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
     <ProjectReference Include="../Demo.Domain/Demo.Domain.csproj" />
     <PackageReference Include="FluentValidation" />
   </ItemGroup>

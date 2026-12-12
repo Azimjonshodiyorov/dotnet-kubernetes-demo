@@ -1,0 +1,18 @@
+groups:
+  - name: demo-api
+    rules:
+      - alert: DemoApiUnavailable
+        expr: up{job="api"} == 0
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: API scrape target unavailable
+          runbook: docs/runbooks/api-errors.md
+      - alert: DemoApiHighErrorRate
+        expr: (sum(rate(http_requests_received_total{code=~"5.."}[5m])) / clamp_min(sum(rate(http_requests_received_total[5m])), 0.001)) > 0.05
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: API 5xx ratio exceeds 5 percent

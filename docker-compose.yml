@@ -59,6 +59,8 @@ services:
       Analytics__Password: ${CLICKHOUSE_PASSWORD:-local_analytics_only}
       ConnectionStrings__Postgres: Host=pgbouncer;Maximum Pool Size=15;Database=demo;Username=demo;Password=${POSTGRES_PASSWORD}
       ConnectionStrings__Redis: redis:6379
+      ASPNETCORE_ENVIRONMENT: Development
+      Identity__Enabled: 'false'
       OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4317
       ASPNETCORE_ENVIRONMENT: Development
       Auth__LocalDemo: "true"
@@ -87,11 +89,14 @@ services:
     volumes:
       - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./observability/prometheus/rules.yml:/etc/prometheus/rules.yml:ro
     ports: ["127.0.0.1:9090:9090"]
   grafana:
     image: grafana/grafana:11.3.0
     volumes:
       - ./observability/grafana/datasources.yml:/etc/grafana/provisioning/datasources/demo.yaml:ro
+      - ./observability/grafana/dashboard-provider.yml:/etc/grafana/provisioning/dashboards/demo.yaml:ro
+      - ./observability/grafana/dashboards:/var/lib/grafana/dashboards:ro
     ports: ["127.0.0.1:3000:3000"]
   tempo:
     image: grafana/tempo:2.6.1

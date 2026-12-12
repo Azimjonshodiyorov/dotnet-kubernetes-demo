@@ -31,6 +31,7 @@ public sealed class OutboxWorker : BackgroundService
                 using var connection = _connectionFactory.CreateConnection();
                 using var channel = connection.CreateModel();
 
+                channel.QueueDeclare(QueueName + ".dead", true, false, false, null);
                 channel.QueueDeclare(QueueName, true, false, false, null);
                 channel.ConfirmSelect();
 
@@ -133,15 +134,23 @@ public sealed class OutboxWorker : BackgroundService
 
         if (!Guid.TryParse(message.BasicProperties.MessageId, out var eventId))
         {
-            channel.BasicReject(message.DeliveryTag, requeue: false);
+            channel.BasicPublish("", QueueName + ".dead", false, message.BasicProperties, message.Body);
+            channel.WaitForConfirmsOrDie(TimeSpan.FromSeconds(5));
+            channel.BasicAck(message.DeliveryTag, multiple: false);
 
             return;
         }
 
         // Idempotency: qayta yetkazilgan event unique PK orqali ajratiladi.
         const string sql = """
-            INSERT INTO processed_events (id, payload)
-            VALUES ($1, CAST($2 AS jsonb))
+            WITH inserted AS (
+                INSERT INTO processed_events (id, payload)
+                VALUES ($1, CAST($2 AS jsonb))
+                ON CONFLICT DO NOTHING
+                RETURNING id
+            )
+            INSERT INTO notification_outbox (id)
+            SELECT id FROM inserted
             ON CONFLICT DO NOTHING
             """;
 

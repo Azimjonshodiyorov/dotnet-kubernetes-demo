@@ -1,4 +1,6 @@
 using Demo.Application;
+using Demo.WebAPI.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Demo.Application.Features.Schools;
 using Demo.Domain;
 using Demo.WebAPI.Contracts;

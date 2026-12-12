@@ -2,5 +2,7 @@
   <ItemGroup>
     <ProjectReference Include="../Demo.Application/Demo.Application.csproj" />
     <PackageReference Include="Npgsql" />
+    <PackageReference Include="Dapper" />
+    <PackageReference Include="Npgsql.EntityFrameworkCore.PostgreSQL" />
   </ItemGroup>
 </Project>

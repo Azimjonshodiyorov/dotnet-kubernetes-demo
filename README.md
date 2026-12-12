@@ -429,3 +429,7 @@ bash scripts/backup.sh
 - [Logs, metrics, traces va alerting](docs/guide/operations/01-observability.md)
 - [Testing pyramid va performance](docs/guide/operations/02-testing.md)
 - [Runbook, incident, SLO va disaster recovery](docs/guide/operations/03-incident.md)
+
+## Enterprise engineering standards (2026)
+
+[Priority matrix and international references](docs/standards/README.md). Current .NET 8 runtime is out of support; [migration gate to .NET 10 LTS](docs/standards/dotnet-upgrade.md). This is a planned migration, not a completed upgrade.
