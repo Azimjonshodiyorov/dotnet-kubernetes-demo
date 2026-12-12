@@ -1,3 +1,4 @@
+using Demo.Application.Features.Enterprise;
 using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,6 +18,13 @@ public sealed class ExceptionHandler : IExceptionHandler
         Exception exception,
         CancellationToken cancellationToken)
     {
+        if (exception is EnterpriseException expected)
+        {
+            context.Response.StatusCode = expected.Status;
+            await context.Response.WriteAsJsonAsync(new ProblemDetails { Status = expected.Status, Title = expected.Message }, cancellationToken);
+            return true;
+        }
+
         _logger.LogError(
             exception,
             "Unhandled request {TraceId}",

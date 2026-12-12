@@ -7,3 +7,5 @@
 - Do not weaken auth, secret scanning or tests to make CI green. Never use real credentials or deploy infrastructure without explicit authorization.
 - Before reporting completion, run applicable build, tests, Compose validation and smoke checks. Report exact commands and results; distinguish unrun tests from passes.
 - For production-readiness claims, require evidence for the gates in docs/standards/readiness.md. User-facing explanations should be in Uzbek unless requested otherwise.
+
+- Place feature-specific files together within each existing project layer. See docs/architecture/repository-layout.md. Preserve namespaces and public contracts during file-only moves; update the scaffold and documentation when paths change.

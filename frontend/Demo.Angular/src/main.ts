@@ -2,12 +2,14 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { HttpClient, HttpErrorResponse, provideHttpClient } from '@angular/common/http';
 import { finalize } from 'rxjs';
+import { EnterpriseComponent } from './enterprise/enterprise.component';
 
 type School = { id: string; name: string; region: string };
 type ResponseData<T> = { data: T; traceId: string };
 
 @Component({
   selector: 'app-root',
+  imports: [EnterpriseComponent],
   templateUrl: './catalog.html',
   styleUrl: './catalog.css'
 })

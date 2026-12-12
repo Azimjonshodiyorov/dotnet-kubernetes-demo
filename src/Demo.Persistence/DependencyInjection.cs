@@ -1,3 +1,5 @@
+using Demo.Application.Features.Enterprise;
+using Demo.Persistence.Features.Enterprise;
 using Demo.Persistence.Transactions;
 using Demo.Application.Common;
 using Demo.Persistence.Auditing;
@@ -19,6 +21,7 @@ public static class DependencyInjection
     {
         services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
         services.AddScoped<PostgresSchools>();
+        services.AddScoped<IEnterpriseStore, EnterpriseStore>();
         services.AddScoped<IIdempotentSchoolCreator, IdempotentSchoolCreator>();
         services.AddScoped<IRequestAudit, PostgresRequestAudit>();
         services.AddScoped<ISchoolReadService, SchoolReadService>();
