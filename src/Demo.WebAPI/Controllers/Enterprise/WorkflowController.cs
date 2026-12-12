@@ -12,6 +12,9 @@ public sealed class WorkflowController(IEnterpriseStore store,IConfiguration con
     [HttpGet("documents")]
     public Task<IActionResult> Documents(CancellationToken token,Guid after=default) =>
         Run(EnterpriseAction.Documents,token,("after",after));
+    [HttpGet("documents/{id:guid}/history")]
+    public Task<IActionResult> History(Guid id,CancellationToken token,int after=0) =>
+        Run(EnterpriseAction.DocumentHistory,token,("id",id),("after",after));
     [HttpPost("documents")]
     public Task<IActionResult> Create(TitleInput input,CancellationToken token) =>
         Run(EnterpriseAction.CreateDocument,token,("id",Guid.NewGuid()),("title",Text(input.Title,200)));

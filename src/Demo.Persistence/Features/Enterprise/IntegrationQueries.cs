@@ -22,10 +22,15 @@ public sealed partial class EnterpriseStore
             SELECT coalesce(jsonb_agg(to_jsonb(q)),'[]')::text FROM (SELECT id,name,octet_length(data) AS size,created_at AS "createdAt" FROM enterprise.stored_file WHERE tenant_id=@tenant AND id>@after ORDER BY id LIMIT 100) q
             """),
         EnterpriseAction.UploadFile => new("editor", true, """
-            INSERT INTO enterprise.stored_file(tenant_id,id,name,data) VALUES(@tenant,@id,@name,@data) RETURNING jsonb_build_object('id',id,'name',name,'size',octet_length(data))::text
+            WITH reserved AS (UPDATE enterprise.quota SET file_used_bytes=file_used_bytes+octet_length(@data) WHERE tenant_id=@tenant AND file_used_bytes+octet_length(@data)<=file_limit_bytes RETURNING tenant_id) INSERT INTO enterprise.stored_file(tenant_id,id,name,data) SELECT tenant_id,@id,@name,@data FROM reserved RETURNING jsonb_build_object('id',id,'name',name,'size',octet_length(data))::text
             """),
         EnterpriseAction.DownloadFile => new("viewer", false, """
             SELECT jsonb_build_object('name',name,'data',encode(data,'base64'))::text FROM enterprise.stored_file WHERE tenant_id=@tenant AND id=@id
+            """),
+        EnterpriseAction.DeleteFile => new("admin", true, """
+            WITH removed AS (DELETE FROM enterprise.stored_file WHERE tenant_id=@tenant AND id=@id RETURNING octet_length(data) AS size),
+            released AS (UPDATE enterprise.quota SET file_used_bytes=file_used_bytes-removed.size FROM removed WHERE tenant_id=@tenant RETURNING file_used_bytes)
+            SELECT jsonb_build_object('deleted',true,'fileUsedBytes',file_used_bytes)::text FROM released
             """),
         _ => null
     };

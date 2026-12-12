@@ -34,10 +34,18 @@ public sealed partial class EnterpriseStore
             INSERT INTO enterprise.setting(tenant_id,key,value) VALUES(@tenant,@key,@value) ON CONFLICT(tenant_id,key) DO UPDATE SET value=excluded.value RETURNING jsonb_build_object('key',key,'value',value)::text
             """),
         EnterpriseAction.Quota => new("admin", false, """
-            SELECT jsonb_build_object('documentLimit',document_limit,'documentCount',document_count)::text FROM enterprise.quota WHERE tenant_id=@tenant
+            SELECT jsonb_build_object('documentLimit',document_limit,'documentCount',document_count,'fileLimitBytes',file_limit_bytes,'fileUsedBytes',file_used_bytes)::text FROM enterprise.quota WHERE tenant_id=@tenant
             """),
         EnterpriseAction.SaveQuota => new("admin", true, """
-            UPDATE enterprise.quota SET document_limit=@limit WHERE tenant_id=@tenant RETURNING jsonb_build_object('documentLimit',document_limit,'documentCount',document_count)::text
+            UPDATE enterprise.quota SET document_limit=@limit WHERE tenant_id=@tenant RETURNING jsonb_build_object('documentLimit',document_limit,'documentCount',document_count,'fileLimitBytes',file_limit_bytes,'fileUsedBytes',file_used_bytes)::text
+            """),
+        EnterpriseAction.SaveFileQuota => new("admin", true, """
+            UPDATE enterprise.quota SET file_limit_bytes=@limit WHERE tenant_id=@tenant AND @limit>=file_used_bytes
+            RETURNING jsonb_build_object('fileLimitBytes',file_limit_bytes,'fileUsedBytes',file_used_bytes)::text
+            """),
+        EnterpriseAction.RenameOrganization => new("editor", true, """
+            UPDATE enterprise.organization SET name=@name WHERE tenant_id=@tenant AND id=@id
+            RETURNING jsonb_build_object('id',id,'name',name)::text
             """),
         _ => null
     };

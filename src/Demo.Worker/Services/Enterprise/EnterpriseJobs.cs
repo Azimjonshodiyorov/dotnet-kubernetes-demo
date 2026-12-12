@@ -1,11 +1,23 @@
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 
 namespace Demo.Worker.Services.Enterprise;
 
-public sealed class EnterpriseJobs(NpgsqlDataSource dataSource,ILogger<EnterpriseJobs> logger) : BackgroundService
+public sealed class EnterpriseJobs([FromKeyedServices("enterprise-jobs")] NpgsqlDataSource dataSource,ILogger<EnterpriseJobs> logger,IHostEnvironment environment) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
+        if (!environment.IsDevelopment())
+        {
+            await using var guard=dataSource.CreateCommand("""
+                SELECT NOT (rolsuper OR rolbypassrls OR rolcreaterole)
+                  AND pg_has_role(current_user,'enterprise_jobs','USAGE')
+                  AND NOT pg_has_role(current_user,'enterprise_api','MEMBER')
+                FROM pg_roles WHERE rolname=current_user
+                """);
+            if (await guard.ExecuteScalarAsync(stoppingToken) is not true)
+                throw new InvalidOperationException("A restricted EnterpriseJobs runtime role is required.");
+        }
         while(!stoppingToken.IsCancellationRequested)
         {
             try

@@ -9,6 +9,9 @@
     <div class="content">
       <h3>{{selected().title}}</h3>
       <div class="toolbar">
+        @if(selected().path.includes('{id}')){
+          <input placeholder="Hujjat UUID" aria-label="Hujjat UUID" [value]="resourceId()" (input)="resourceId.set($any($event.target).value)">
+        }
         @if(selected().path==='search'){
           <input placeholder="Qidiruv" aria-label="Qidiruv" [value]="query()" (input)="query.set($any($event.target).value)">
         } @else {

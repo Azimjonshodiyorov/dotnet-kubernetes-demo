@@ -34,7 +34,11 @@ public enum EnterpriseAction
     EnqueueJob,
     Files,
     UploadFile,
-    DownloadFile
+    DownloadFile,
+    DocumentHistory,
+    DeleteFile,
+    SaveFileQuota,
+    RenameOrganization
 }
 
 public interface IEnterpriseStore

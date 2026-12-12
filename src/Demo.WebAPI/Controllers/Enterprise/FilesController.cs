@@ -26,6 +26,9 @@ public sealed class FilesController(IEnterpriseStore store,IConfiguration config
             throw new EnterpriseException(400,"File size must be 1 byte to 1 MiB.");
         return Run(EnterpriseAction.UploadFile,token,("id",Guid.NewGuid()),("name",name),("data",bytes));
     }
+    [HttpDelete("files/{id:guid}")]
+    public Task<IActionResult> Delete(Guid id,CancellationToken token) =>
+        Run(EnterpriseAction.DeleteFile,token,("id",id));
     [HttpGet("files/{id:guid}")]
     public async Task<IActionResult> Download(Guid id,CancellationToken token)
     {
