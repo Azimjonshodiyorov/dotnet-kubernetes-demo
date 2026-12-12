@@ -1,6 +1,8 @@
-# Deployment alternatives
-Use either Helm or Kustomize in a namespace, not both. First prepare images, PostgreSQL schema and demo-secret as described in architecture.md.
-- Helm: helm upgrade --install demo helm/demo -n demo --create-namespace
-- Argo CD: install Argo CD first; apply argocd/application.yaml, configure accessible image tags and database secret, then manually sync. Auto-sync is intentionally disabled.
-- CI: GitHub Actions builds, runs domain tests and starts Compose for an API smoke test. It does not publish images or deploy to production.
-- Terraform: optional AWS infrastructure example; see terraform/README.md.
+# Deployment
+Local: docker compose up --build -d.
+Kubernetes: build all three images using bash scripts/build.sh, load into kind, provision reachable PostgreSQL and apply the SQL migration. Set POSTGRES_CONNECTION and run bash scripts/deploy.sh development. Staging and production overlays are alternative targets.
+Helm is an alternative to Kustomize; the existing Helm chart covers API and frontend only.
+Argo CD manifest uses development overlay and manual sync.
+CD workflows are manually triggered and require environment-specific KUBE_CONFIG, REGISTRY_PREFIX, prepublished images, existing database and secret; the runner needs cluster network access, kubectl and kustomize. Production additionally requires real ingress hostname, TLS and metrics-server. No image publishing workflow or actual deployment is configured.
+Security workflow reports vulnerable NuGet packages and audits npm; the NuGet listing is informational, not an enforced gate.
+Terraform root example can create billable AWS VPC/EKS resources. Additional module folders and environment folders are documentation scaffolds, not fully implemented infrastructure.

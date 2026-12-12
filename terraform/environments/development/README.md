@@ -1,0 +1,2 @@
+# development
+Use separate remote state, credentials and reviewed variable files for this environment. The root Terraform example is shared; environment-specific backend and provisioning are not configured.

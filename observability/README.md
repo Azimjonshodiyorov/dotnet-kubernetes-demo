@@ -1,0 +1,2 @@
+# Observability
+Compose runs Prometheus, Grafana and Tempo. Loki and OpenTelemetry Collector files are optional examples, not active Compose services. Log shipping to Loki still needs an agent; collector can replace the direct API-to-Tempo connection after deployment.

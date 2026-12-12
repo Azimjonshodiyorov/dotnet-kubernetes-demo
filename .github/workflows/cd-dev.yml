@@ -1,0 +1,35 @@
+name: CD dev
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: Existing immutable registry image tag
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  deploy:
+    environment: development
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Deploy
+        env:
+          KUBE_CONFIG: ${{ secrets.KUBE_CONFIG }}
+          IMAGE_TAG: ${{ inputs.image_tag }}
+          REGISTRY_PREFIX: ${{ vars.REGISTRY_PREFIX }}
+        run: |
+          set -euo pipefail
+          : "${KUBE_CONFIG:?Missing environment kubeconfig}"
+          : "${REGISTRY_PREFIX:?Missing registry prefix}"
+          [[ "$IMAGE_TAG" =~ ^[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,127}$ ]]
+          umask 077
+          export KUBECONFIG="$RUNNER_TEMP/kubeconfig"
+          trap 'rm -f "$KUBECONFIG"' EXIT
+          printf '%s' "$KUBE_CONFIG" > "$KUBECONFIG"
+          # Cluster, DB schema and demo-secret must already exist.
+          cd k8s/overlays/development
+          kustomize edit set image "demo-api:local=$REGISTRY_PREFIX/demo-api:$IMAGE_TAG" "demo-frontend:local=$REGISTRY_PREFIX/demo-frontend:$IMAGE_TAG" "demo-worker:local=$REGISTRY_PREFIX/demo-worker:$IMAGE_TAG"
+          kubectl apply -k .
+          for app in api frontend worker; do kubectl -n demo rollout status deployment/$app --timeout=180s; done

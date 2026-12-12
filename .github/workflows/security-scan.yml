@@ -1,0 +1,19 @@
+name: Security scan
+on: [pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  dependencies:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - run: dotnet restore Demo.sln
+      - run: dotnet list Demo.sln package --vulnerable --include-transitive
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: frontend/Demo.Angular
+        run: npm install --package-lock-only --ignore-scripts && npm audit --audit-level=high
