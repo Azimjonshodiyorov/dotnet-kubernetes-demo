@@ -3,8 +3,9 @@ kind: Kustomization
 namespace: demo
 resources:
   - namespace.yaml
-  - configmap.yaml
+  - config/configmap.yaml
   - api/deployment.yaml
   - api/service.yaml
   - frontend/deployment.yaml
   - frontend/service.yaml
+  - worker/deployment.yaml

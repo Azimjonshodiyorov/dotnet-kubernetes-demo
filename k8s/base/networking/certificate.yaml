@@ -1,0 +1,12 @@
+# Optional: requires cert-manager and an existing ClusterIssuer.
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: demo-tls
+  namespace: demo
+spec:
+  secretName: demo-tls
+  dnsNames: [demo.example.com]
+  issuerRef:
+    name: demo-issuer
+    kind: ClusterIssuer
