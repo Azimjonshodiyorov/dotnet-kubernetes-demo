@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS schools(id uuid PRIMARY KEY,name text NOT NULL,region text NOT NULL);
+CREATE INDEX IF NOT EXISTS ix_schools_region ON schools(region);
+INSERT INTO schools VALUES ('00000000-0000-0000-0000-000000000001','Demo School 1','Tashkent') ON CONFLICT DO NOTHING;

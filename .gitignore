@@ -1,0 +1,10 @@
+.env
+**/bin/
+**/obj/
+**/node_modules/
+**/dist/
+**/.terraform/
+*.tfstate*
+*.tfvars
+!*.example.tfvars
+kubeconfig*
