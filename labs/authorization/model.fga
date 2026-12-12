@@ -1,0 +1,9 @@
+model
+  schema 1.1
+type user
+type school
+  relations
+    define viewer: [user]
+    define editor: [user]
+    define can_read: viewer or editor
+    define can_write: editor

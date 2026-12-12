@@ -1,0 +1,2 @@
+# Argo Rollouts
+Install the Argo Rollouts controller and kubectl plugin using a reviewed pinned release in kind-enterprise-lab. Apply rollout.yaml in enterprise-lab namespace. Change the image to a reviewed second image version, observe rollout status, promote or abort manually. With no traffic router, setWeight approximates replica proportion, not precise traffic percentage. Add Gateway/service routing and Prometheus analysis before real canary. Cilium, Hubble, Istio, KEDA and Chaos Mesh require separate installation and validation. Do not apply to production.

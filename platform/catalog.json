@@ -1,0 +1,871 @@
+{
+  "schema": 1,
+  "groups": [
+    {
+      "id": "database",
+      "title": "Advanced PostgreSQL & Database Engineering"
+    },
+    {
+      "id": "devops",
+      "title": "Kubernetes & Advanced DevOps"
+    },
+    {
+      "id": "monitoring",
+      "title": "Monitoring & Performance"
+    },
+    {
+      "id": "security",
+      "title": "Enterprise Security"
+    },
+    {
+      "id": "data",
+      "title": "Data Engineering & BI"
+    },
+    {
+      "id": "ai",
+      "title": "AI Engineering & Code Generation"
+    },
+    {
+      "id": "backend",
+      "title": "Backend & Integration"
+    }
+  ],
+  "technologies": [
+    {
+      "name": "CloudNativePG",
+      "url": "https://cloudnative-pg.io/",
+      "purpose": "Kubernetes PostgreSQL operator",
+      "group": "database",
+      "lab": "ha",
+      "priority": true,
+      "status": "sample"
+    },
+    {
+      "name": "Patroni",
+      "url": "https://github.com/patroni/patroni",
+      "purpose": "VM yoki bare-metal PostgreSQL failover",
+      "group": "database",
+      "lab": "ha",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "pgBackRest",
+      "url": "https://pgbackrest.org/",
+      "purpose": "Backup, restore, PITR",
+      "group": "database",
+      "lab": "recovery",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "pgroll",
+      "url": "https://pgroll.com/",
+      "purpose": "Parallel schema versions, expand-contract",
+      "group": "database",
+      "lab": "migration",
+      "priority": true,
+      "status": "planned"
+    },
+    {
+      "name": "Atlas",
+      "url": "https://atlasgo.io/",
+      "purpose": "Schema diff va migration policy",
+      "group": "database",
+      "lab": "migration",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Debezium",
+      "url": "https://debezium.io/",
+      "purpose": "WAL CDC va Kafka Connect",
+      "group": "database",
+      "lab": "cdc",
+      "priority": true,
+      "status": "sample"
+    },
+    {
+      "name": "pgwatch",
+      "url": "https://github.com/cybertec-postgresql/pgwatch",
+      "purpose": "PostgreSQL monitoring",
+      "group": "database",
+      "lab": "database",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "HypoPG",
+      "url": "https://github.com/HypoPG/hypopg",
+      "purpose": "Hypothetical indexes",
+      "group": "database",
+      "lab": "database",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "pg_partman",
+      "url": "https://github.com/pgpartman/pg_partman",
+      "purpose": "Partition maintenance",
+      "group": "database",
+      "lab": "database",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Citus",
+      "url": "https://github.com/citusdata/citus",
+      "purpose": "Distributed PostgreSQL",
+      "group": "database",
+      "lab": "sharding",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "TimescaleDB",
+      "url": "https://github.com/timescale/timescaledb",
+      "purpose": "Time-series storage",
+      "group": "database",
+      "lab": "database",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "ParadeDB",
+      "url": "https://github.com/paradedb/paradedb",
+      "purpose": "Full-text search",
+      "group": "database",
+      "lab": "database",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "PostGIS",
+      "url": "https://postgis.net/",
+      "purpose": "Spatial queries",
+      "group": "database",
+      "lab": "database",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "pgTAP",
+      "url": "https://pgtap.org/",
+      "purpose": "SQL tests",
+      "group": "database",
+      "lab": "database",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "pg_cron",
+      "url": "https://github.com/citusdata/pg_cron",
+      "purpose": "DB scheduled jobs",
+      "group": "database",
+      "lab": "database",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Cilium",
+      "url": "https://cilium.io/",
+      "purpose": "eBPF networking va security",
+      "group": "devops",
+      "lab": "network",
+      "priority": true,
+      "status": "planned"
+    },
+    {
+      "name": "Hubble",
+      "url": "https://github.com/cilium/hubble",
+      "purpose": "Network flow visibility",
+      "group": "devops",
+      "lab": "network",
+      "priority": true,
+      "status": "planned"
+    },
+    {
+      "name": "Istio",
+      "url": "https://istio.io/",
+      "purpose": "Service mesh, mTLS",
+      "group": "devops",
+      "lab": "network",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Gateway API",
+      "url": "https://gateway-api.sigs.k8s.io/",
+      "purpose": "Gateway va HTTPRoute",
+      "group": "devops",
+      "lab": "gateway",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "KEDA",
+      "url": "https://keda.sh/",
+      "purpose": "Queue-based scaling",
+      "group": "devops",
+      "lab": "kubernetes",
+      "priority": false,
+      "status": "existing-sample"
+    },
+    {
+      "name": "Argo Rollouts",
+      "url": "https://argoproj.github.io/argo-rollouts/",
+      "purpose": "Canary, blue-green",
+      "group": "devops",
+      "lab": "rollout",
+      "priority": true,
+      "status": "sample"
+    },
+    {
+      "name": "Argo Workflows",
+      "url": "https://argoproj.github.io/workflows/",
+      "purpose": "Batch workflow",
+      "group": "devops",
+      "lab": "kubernetes",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Kyverno",
+      "url": "https://kyverno.io/",
+      "purpose": "Admission policies",
+      "group": "devops",
+      "lab": "security",
+      "priority": false,
+      "status": "existing-sample"
+    },
+    {
+      "name": "Velero",
+      "url": "https://velero.io/",
+      "purpose": "Cluster backup",
+      "group": "devops",
+      "lab": "recovery",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Longhorn",
+      "url": "https://longhorn.io/",
+      "purpose": "Distributed volumes",
+      "group": "devops",
+      "lab": "kubernetes",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "MetalLB",
+      "url": "https://metallb.io/",
+      "purpose": "Bare-metal load balancer",
+      "group": "devops",
+      "lab": "network",
+      "priority": false,
+      "status": "existing-sample"
+    },
+    {
+      "name": "Crossplane",
+      "url": "https://www.crossplane.io/",
+      "purpose": "Infrastructure APIs",
+      "group": "devops",
+      "lab": "kubernetes",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Karpenter",
+      "url": "https://karpenter.sh/",
+      "purpose": "Node provisioning",
+      "group": "devops",
+      "lab": "kubernetes",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "KubeVirt",
+      "url": "https://kubevirt.io/",
+      "purpose": "Virtual machines on Kubernetes",
+      "group": "devops",
+      "lab": "kubernetes",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Chaos Mesh",
+      "url": "https://chaos-mesh.org/",
+      "purpose": "Failure injection",
+      "group": "devops",
+      "lab": "chaos",
+      "priority": true,
+      "status": "planned"
+    },
+    {
+      "name": "Grafana Pyroscope",
+      "url": "https://grafana.com/oss/pyroscope/",
+      "purpose": "Continuous profiling",
+      "group": "monitoring",
+      "lab": "performance",
+      "priority": true,
+      "status": "planned"
+    },
+    {
+      "name": "Grafana Alloy",
+      "url": "https://grafana.com/oss/alloy-opentelemetry-collector/",
+      "purpose": "Telemetry collection",
+      "group": "monitoring",
+      "lab": "performance",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Grafana Beyla",
+      "url": "https://grafana.com/oss/beyla-ebpf/",
+      "purpose": "eBPF observability",
+      "group": "monitoring",
+      "lab": "performance",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "VictoriaMetrics",
+      "url": "https://victoriametrics.com/",
+      "purpose": "Metrics storage",
+      "group": "monitoring",
+      "lab": "performance",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "SigNoz",
+      "url": "https://signoz.io/",
+      "purpose": "APM alternative",
+      "group": "monitoring",
+      "lab": "performance",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Alertmanager",
+      "url": "https://prometheus.io/docs/alerting/latest/alertmanager/",
+      "purpose": "Alert routing",
+      "group": "monitoring",
+      "lab": "performance",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Sentry",
+      "url": "https://sentry.io/",
+      "purpose": "Application error tracking",
+      "group": "monitoring",
+      "lab": "performance",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "BenchmarkDotNet",
+      "url": "https://benchmarkdotnet.org/",
+      "purpose": "Microbenchmarks",
+      "group": "monitoring",
+      "lab": "performance",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "NBomber",
+      "url": "https://nbomber.com/",
+      "purpose": ".NET load tests",
+      "group": "monitoring",
+      "lab": "performance",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "dotnet-monitor",
+      "url": "https://github.com/dotnet/dotnet-monitor",
+      "purpose": "Runtime diagnostics",
+      "group": "monitoring",
+      "lab": "performance",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "k6",
+      "url": "https://k6.io/",
+      "purpose": "Arrival-rate load testing",
+      "group": "monitoring",
+      "lab": "performance",
+      "priority": true,
+      "status": "sample"
+    },
+    {
+      "name": "OpenFGA",
+      "url": "https://openfga.dev/",
+      "purpose": "Relationship-based authorization",
+      "group": "security",
+      "lab": "authorization",
+      "priority": true,
+      "status": "sample"
+    },
+    {
+      "name": "SpiceDB",
+      "url": "https://authzed.com/spicedb",
+      "purpose": "ReBAC alternative",
+      "group": "security",
+      "lab": "authorization",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "OPA",
+      "url": "https://www.openpolicyagent.org/",
+      "purpose": "Policy decisions",
+      "group": "security",
+      "lab": "authorization",
+      "priority": false,
+      "status": "sample"
+    },
+    {
+      "name": "OpenBao",
+      "url": "https://openbao.org/",
+      "purpose": "Secrets management",
+      "group": "security",
+      "lab": "security",
+      "priority": true,
+      "status": "planned"
+    },
+    {
+      "name": "SPIFFE / SPIRE",
+      "url": "https://spiffe.io/",
+      "purpose": "Workload identity",
+      "group": "security",
+      "lab": "security",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "cert-manager",
+      "url": "https://cert-manager.io/",
+      "purpose": "TLS certificates",
+      "group": "security",
+      "lab": "security",
+      "priority": false,
+      "status": "existing-sample"
+    },
+    {
+      "name": "Trivy",
+      "url": "https://trivy.dev/",
+      "purpose": "Vulnerability scanning",
+      "group": "security",
+      "lab": "security",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Cosign",
+      "url": "https://docs.sigstore.dev/",
+      "purpose": "Image signing",
+      "group": "security",
+      "lab": "security",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Falco",
+      "url": "https://falco.org/",
+      "purpose": "Runtime threat detection",
+      "group": "security",
+      "lab": "security",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Infisical",
+      "url": "https://infisical.com/",
+      "purpose": "Secrets alternative",
+      "group": "security",
+      "lab": "security",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Apache Kafka",
+      "url": "https://kafka.apache.org/",
+      "purpose": "Durable event streaming",
+      "group": "data",
+      "lab": "cdc",
+      "priority": true,
+      "status": "sample"
+    },
+    {
+      "name": "Redpanda",
+      "url": "https://redpanda.com/",
+      "purpose": "Kafka-compatible alternative",
+      "group": "data",
+      "lab": "cdc",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "NATS JetStream",
+      "url": "https://nats.io/",
+      "purpose": "Persistent messaging",
+      "group": "data",
+      "lab": "cdc",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Apache Flink",
+      "url": "https://flink.apache.org/",
+      "purpose": "Stream processing",
+      "group": "data",
+      "lab": "analytics",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Apache Airflow",
+      "url": "https://airflow.apache.org/",
+      "purpose": "Pipeline scheduling",
+      "group": "data",
+      "lab": "analytics",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Dagster",
+      "url": "https://dagster.io/",
+      "purpose": "Data asset orchestration",
+      "group": "data",
+      "lab": "analytics",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "DuckDB",
+      "url": "https://duckdb.org/",
+      "purpose": "Local analytics",
+      "group": "data",
+      "lab": "analytics",
+      "priority": false,
+      "status": "sample"
+    },
+    {
+      "name": "dbt",
+      "url": "https://www.getdbt.com/",
+      "purpose": "SQL transformations",
+      "group": "data",
+      "lab": "analytics",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Apache Superset",
+      "url": "https://superset.apache.org/",
+      "purpose": "BI dashboards",
+      "group": "data",
+      "lab": "analytics",
+      "priority": true,
+      "status": "planned"
+    },
+    {
+      "name": "Metabase",
+      "url": "https://www.metabase.com/",
+      "purpose": "BI alternative",
+      "group": "data",
+      "lab": "analytics",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Trino",
+      "url": "https://trino.io/",
+      "purpose": "Federated SQL",
+      "group": "data",
+      "lab": "analytics",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Apache Iceberg",
+      "url": "https://iceberg.apache.org/",
+      "purpose": "Lakehouse table format",
+      "group": "data",
+      "lab": "analytics",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "OpenMetadata",
+      "url": "https://open-metadata.org/",
+      "purpose": "Lineage and governance",
+      "group": "data",
+      "lab": "analytics",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Serena MCP",
+      "url": "https://github.com/oraios/serena",
+      "purpose": "Semantic code navigation",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Roslyn",
+      "url": "https://github.com/dotnet/roslyn",
+      "purpose": "C# semantic analysis",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": true,
+      "status": "planned"
+    },
+    {
+      "name": "Scriban",
+      "url": "https://github.com/scriban/scriban",
+      "purpose": "Deterministic templates",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": true,
+      "status": "planned"
+    },
+    {
+      "name": "Tree-sitter",
+      "url": "https://tree-sitter.github.io/",
+      "purpose": "Multi-language parsing",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "ast-grep",
+      "url": "https://ast-grep.github.io/",
+      "purpose": "Structural search",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Sourcegraph SCIP",
+      "url": "https://github.com/sourcegraph/scip",
+      "purpose": "Code navigation index",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Backstage",
+      "url": "https://backstage.io/",
+      "purpose": "Internal developer portal",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Semantic Kernel",
+      "url": "https://github.com/microsoft/semantic-kernel",
+      "purpose": "AI integration",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Qdrant",
+      "url": "https://qdrant.tech/",
+      "purpose": "Vector search",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Langfuse",
+      "url": "https://langfuse.com/",
+      "purpose": "AI tracing and evals",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Promptfoo",
+      "url": "https://www.promptfoo.dev/",
+      "purpose": "Prompt regression testing",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Stryker.NET",
+      "url": "https://stryker-mutator.io/",
+      "purpose": "Mutation testing",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": true,
+      "status": "planned"
+    },
+    {
+      "name": "ArchUnitNET",
+      "url": "https://github.com/TNG/ArchUnitNET",
+      "purpose": "Architecture testing",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Pact",
+      "url": "https://pact.io/",
+      "purpose": "Contract testing",
+      "group": "ai",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Aspire",
+      "url": "https://aspire.dev/",
+      "purpose": "Local orchestration",
+      "group": "backend",
+      "lab": "engineering",
+      "priority": true,
+      "status": "planned"
+    },
+    {
+      "name": "Testcontainers",
+      "url": "https://testcontainers.com/",
+      "purpose": "Real dependency tests",
+      "group": "backend",
+      "lab": "engineering",
+      "priority": true,
+      "status": "existing-sample"
+    },
+    {
+      "name": "YARP",
+      "url": "https://github.com/dotnet/yarp",
+      "purpose": "API gateway",
+      "group": "backend",
+      "lab": "gateway",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Polly",
+      "url": "https://www.pollydocs.org/",
+      "purpose": "Resilience",
+      "group": "backend",
+      "lab": "chaos",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "HybridCache",
+      "url": "https://learn.microsoft.com/aspnet/core/performance/caching/hybrid",
+      "purpose": "Two-level cache",
+      "group": "backend",
+      "lab": "database",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Wolverine",
+      "url": "https://wolverinefx.net/",
+      "purpose": "Transactional messaging",
+      "group": "backend",
+      "lab": "cdc",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Dapr",
+      "url": "https://dapr.io/",
+      "purpose": "Distributed building blocks",
+      "group": "backend",
+      "lab": "kubernetes",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Temporal",
+      "url": "https://temporal.io/",
+      "purpose": "Durable workflows",
+      "group": "backend",
+      "lab": "cdc",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "gRPC",
+      "url": "https://grpc.io/",
+      "purpose": "Binary RPC",
+      "group": "backend",
+      "lab": "gateway",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "FusionCache",
+      "url": "https://github.com/ZiggyCreatures/FusionCache",
+      "purpose": "Resilient cache",
+      "group": "backend",
+      "lab": "database",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "OpenFeature",
+      "url": "https://openfeature.dev/",
+      "purpose": "Feature flags",
+      "group": "backend",
+      "lab": "rollout",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "Kiota",
+      "url": "https://learn.microsoft.com/openapi/kiota/",
+      "purpose": "API client generation",
+      "group": "backend",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    },
+    {
+      "name": "TypeSpec",
+      "url": "https://typespec.io/",
+      "purpose": "API contracts",
+      "group": "backend",
+      "lab": "engineering",
+      "priority": false,
+      "status": "planned"
+    }
+  ],
+  "priorityBundles": [
+    "Aspire",
+    "Roslyn + Scriban",
+    "Debezium + Kafka",
+    "CloudNativePG",
+    "pgroll",
+    "Cilium + Hubble",
+    "Argo Rollouts",
+    "Grafana Pyroscope",
+    "OpenFGA",
+    "OpenBao",
+    "Testcontainers",
+    "Stryker.NET",
+    "k6",
+    "Chaos Mesh",
+    "Apache Superset"
+  ]
+}

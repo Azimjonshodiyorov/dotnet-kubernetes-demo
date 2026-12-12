@@ -10,6 +10,12 @@ Bu repository yangi loyihalarni boshlash, arxitektura qarorlarini tushunish va D
 
 **[Yangi loyiha yaratish va amaliy mashqlar](docs/START-UZ.md)** · [Lokal OpenAPI](http://localhost:8080/openapi/v1.json)
 
+## Enterprise Engineering Platform
+
+[Local control center](platform/README.md) · [Technology catalog](docs/enterprise/technology-adoption.md) · [50–100M target architecture](docs/enterprise/scale-100m.md) · [Independent labs](labs/README.md)
+
+Local portal: run `python -m http.server 8090 --bind 127.0.0.1` in the repository root, then open http://127.0.0.1:8090/platform/. The platform catalogs optional tools and exports a project plan. It does not deploy all technologies or certify production capacity. See each lab's validation status.
+
 ## Mundarija
 
 - [Umumiy arxitektura](#1-umumiy-arxitektura)

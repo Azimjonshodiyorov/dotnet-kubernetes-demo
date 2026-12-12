@@ -4,9 +4,16 @@
   "name": "Cloud Starter (.NET + Angular + PostgreSQL)",
   "shortName": "school-cloud",
   "preferNameDirectory": true,
-  "tags": { "language": "C#", "type": "solution" },
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
   "forms": {
-    "prefix": { "identifier": "replace", "pattern": "$", "replacement": "." }
+    "prefix": {
+      "identifier": "replace",
+      "pattern": "$",
+      "replacement": "."
+    }
   },
   "symbols": {
     "ProjectPrefix": {
@@ -17,18 +24,57 @@
       "fileRename": "Demo."
     }
   },
-  "sources": [{
-    "include": [
-      "*.sln", "*.props", "global.json", ".dockerignore", ".editorconfig", ".gitattributes", ".gitignore",
-      ".env.example", "README.md", "docker-compose.yml", ".github/workflows/ci.yml",
-      ".github/workflows/security-scan.yml", "src/**", "tests/**", "frontend/**",
-      "database/**", "docker/**", "docs/**", "scripts/**", "observability/**",
-      "helm/**", "k8s/**", "terraform/**", "argocd/**"
-    ],
-    "exclude": [
-      "**/bin/**", "**/obj/**", "**/.vs/**", "**/node_modules/**", "**/.angular/**",
-      "**/dist/**", "**/.terraform/**", "**/*.tfstate*", "**/*.tfvars",
-      "**/.env", "**/*.user", "**/*.pfx", "**/*.pem", "**/*.key", "**/*.log"
-    ]
-  }]
+  "sources": [
+    {
+      "include": [
+        "*.sln",
+        "*.props",
+        "global.json",
+        ".dockerignore",
+        ".editorconfig",
+        ".gitattributes",
+        ".gitignore",
+        ".env.example",
+        "README.md",
+        "docker-compose.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/security-scan.yml",
+        "src/**",
+        "tests/**",
+        "frontend/**",
+        "database/**",
+        "docker/**",
+        "docs/**",
+        "scripts/**",
+        "observability/**",
+        "helm/**",
+        "k8s/**",
+        "terraform/**",
+        "argocd/**",
+        "AGENTS.md",
+        "platform/**",
+        "labs/**",
+        ".github/workflows/platform-check.yml"
+      ],
+      "exclude": [
+        "**/bin/**",
+        "**/obj/**",
+        "**/.vs/**",
+        "**/node_modules/**",
+        "**/.angular/**",
+        "**/dist/**",
+        "**/.terraform/**",
+        "**/*.tfstate*",
+        "**/*.tfvars",
+        "**/.env",
+        "**/*.user",
+        "**/*.pfx",
+        "**/*.pem",
+        "**/*.key",
+        "**/*.log",
+        "**/__pycache__/**",
+        "**/*.pyc"
+      ]
+    }
+  ]
 }

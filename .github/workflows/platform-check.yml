@@ -1,0 +1,20 @@
+name: Enterprise platform checks
+on:
+  push:
+    paths: ['platform/**', 'labs/**', '.github/workflows/platform-check.yml']
+  pull_request:
+    paths: ['platform/**', 'labs/**', '.github/workflows/platform-check.yml']
+permissions:
+  contents: read
+jobs:
+  platform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s platform/tests -v
+      - run: python platform/cli.py list --group database
+      - run: python platform/cli.py capacity
+      - run: node --check platform/app.js
