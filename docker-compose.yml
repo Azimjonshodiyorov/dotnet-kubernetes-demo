@@ -1,3 +1,4 @@
+# Lokal lab: portlar faqat localhostga ochilgan. Production uchun managed servislar va secret store ishlating.
 services:
   postgres:
     image: postgres:16
@@ -7,7 +8,7 @@ services:
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./database/migrations/001_init.sql:/docker-entrypoint-initdb.d/001.sql:ro
+      - ./database/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL","pg_isready -U demo -d demo"]
       interval: 5s
@@ -17,13 +18,19 @@ services:
     image: redis:7-alpine
   rabbitmq:
     image: rabbitmq:3-management
+    environment:
+      RABBITMQ_DEFAULT_USER: demo
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:?Set RABBITMQ_PASSWORD}
+    volumes:
+      - rabbitdata:/var/lib/rabbitmq
   api:
     build:
       context: .
       dockerfile: docker/api.Dockerfile
     environment:
       ConnectionStrings__Postgres: Host=postgres;Database=demo;Username=demo;Password=${POSTGRES_PASSWORD}
-      OTEL_EXPORTER_OTLP_ENDPOINT: http://tempo:4317
+      ConnectionStrings__Redis: redis:6379
+      OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4317
     depends_on:
       postgres:
         condition: service_healthy
@@ -33,6 +40,13 @@ services:
     build:
       context: .
       dockerfile: docker/worker.Dockerfile
+    environment:
+      ConnectionStrings__Postgres: Host=postgres;Database=demo;Username=demo;Password=${POSTGRES_PASSWORD}
+      RabbitMQ__Uri: amqp://demo:${RABBITMQ_PASSWORD}@rabbitmq:5672/
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: on-failure
   frontend:
     build:
       context: .
@@ -54,5 +68,16 @@ services:
     command: ["-config.file=/etc/tempo.yaml"]
     volumes:
       - ./observability/tempo/tempo.yml:/etc/tempo.yaml:ro
+  loki:
+    image: grafana/loki:3.2.1
+    command: ['-config.file=/etc/loki/config.yml']
+    volumes:
+      - ./observability/loki/loki.yml:/etc/loki/config.yml:ro
+  collector:
+    image: otel/opentelemetry-collector:0.113.0
+    command: ['--config=/etc/otelcol/config.yml']
+    volumes:
+      - ./observability/opentelemetry/collector.yml:/etc/otelcol/config.yml:ro
 volumes:
   pgdata:
+  rabbitdata:

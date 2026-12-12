@@ -1,3 +1,4 @@
+# Har bir push/PR uchun build, test va Compose smoke.
 name: CI
 on: [push, pull_request]
 permissions:
@@ -10,12 +11,20 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '8.0.x'
-      - run: dotnet build src/Demo.WebAPI/Demo.WebAPI.csproj -c Release
-      - run: dotnet test tests/Demo.UnitTests/Demo.UnitTests.csproj -c Release
-      - run: dotnet test tests/Demo.ArchitectureTests/Demo.ArchitectureTests.csproj -c Release
+      - run: dotnet build Demo.sln -c Release
+      - run: dotnet test tests/Demo.UnitTests -c Release --no-build
+      - run: dotnet test tests/Demo.ArchitectureTests -c Release --no-build
       - run: cp .env.example .env
+      - run: docker compose config -q
       - run: docker compose up --build -d
       - run: bash scripts/smoke.sh
+      - name: Check outbox consumer
+        run: |
+          for i in $(seq 1 30); do
+            if docker compose exec -T postgres psql -U demo -d demo -tAc 'SELECT count(*) FROM processed_events' | grep -Eq '^[1-9][0-9]*$'; then exit 0; fi
+            sleep 2
+          done
+          exit 1
       - if: failure()
         run: docker compose logs
       - if: always()
