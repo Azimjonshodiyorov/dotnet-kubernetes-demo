@@ -385,3 +385,10 @@ bash scripts/backup.sh
 - [Troubleshooting](docs/troubleshooting.md)
 - [Terraform](terraform/README.md)
 - [GitHub Actions](https://github.com/Azimjonshodiyorov/dotnet-kubernetes-demo/actions)
+
+## Enterprise qo'llanmalar
+
+- [Backend: Result, FluentValidation, middleware, rate limit, Telegram va resilience](docs/enterprise/backend.md)
+- [PostgreSQL architecture va ERD](docs/enterprise/database.md)
+- [Advanced Kubernetes va optional infrastructure](docs/enterprise/infrastructure.md)
+- [Senior Developer handbook](docs/enterprise/handbook.md)

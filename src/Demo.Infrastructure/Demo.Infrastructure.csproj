@@ -1,1 +1,1 @@
-<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../Demo.Application/Demo.Application.csproj"/><PackageReference Include="StackExchange.Redis"/><PackageReference Include="RabbitMQ.Client"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk"><ItemGroup><ProjectReference Include="../Demo.Application/Demo.Application.csproj"/><PackageReference Include="StackExchange.Redis"/><PackageReference Include="RabbitMQ.Client"/><PackageReference Include="Microsoft.Extensions.Http.Resilience"/></ItemGroup></Project>
