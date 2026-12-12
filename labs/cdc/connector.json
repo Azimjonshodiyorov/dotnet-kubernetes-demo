@@ -1,0 +1,17 @@
+{
+  "name": "enterprise-lab-postgres",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "database.hostname": "postgres",
+    "database.port": "5432",
+    "database.user": "cdc_lab",
+    "database.dbname": "lab",
+    "topic.prefix": "enterprise_lab",
+    "plugin.name": "pgoutput",
+    "slot.name": "enterprise_lab_slot",
+    "publication.name": "enterprise_lab_publication",
+    "publication.autocreate.mode": "disabled",
+    "table.include.list": "public.events",
+    "snapshot.mode": "initial"
+  }
+}
