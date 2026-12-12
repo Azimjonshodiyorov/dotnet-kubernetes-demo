@@ -14,6 +14,7 @@ jobs:
       - run: dotnet build Demo.sln -c Release
       - run: dotnet test tests/Demo.UnitTests -c Release --no-build
       - run: dotnet test tests/Demo.ArchitectureTests -c Release --no-build
+      - run: dotnet test tests/Demo.IntegrationTests -c Release --no-build
       - run: cp .env.example .env
       - run: docker compose config -q
       - run: docker compose up --build -d

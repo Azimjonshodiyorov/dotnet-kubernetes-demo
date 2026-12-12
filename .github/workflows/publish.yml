@@ -1,0 +1,41 @@
+name: Publish and sign images
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: registry
+    strategy:
+      matrix:
+        component: [api, worker, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Registry name
+        id: registry
+        run: echo "prefix=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        id: image
+        with:
+          context: .
+          file: docker/${{ matrix.component }}.Dockerfile
+          push: true
+          tags: ${{ steps.registry.outputs.prefix }}/demo-${{ matrix.component }}:${{ github.sha }}
+          sbom: true
+          provenance: true
+      - uses: sigstore/cosign-installer@v3
+      - name: Sign digest
+        env:
+          IMAGE: ${{ steps.registry.outputs.prefix }}/demo-${{ matrix.component }}@${{ steps.image.outputs.digest }}
+        run: cosign sign --yes "$IMAGE"

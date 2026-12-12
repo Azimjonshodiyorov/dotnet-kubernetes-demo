@@ -1,0 +1,37 @@
+name: Container supply chain
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        component: [api, worker, frontend]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build local image
+        run: docker build -f docker/${{ matrix.component }}.Dockerfile -t demo-${{ matrix.component }}:scan .
+      - name: Scan image and fail on severe findings
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: demo-${{ matrix.component }}:scan
+          format: table
+          severity: HIGH,CRITICAL
+          exit-code: '1'
+      - name: Generate CycloneDX SBOM
+        if: always()
+        uses: aquasecurity/trivy-action@0.35.0
+        with:
+          image-ref: demo-${{ matrix.component }}:scan
+          format: cyclonedx
+          output: sbom-${{ matrix.component }}.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sbom-${{ matrix.component }}
+          path: sbom-${{ matrix.component }}.json
