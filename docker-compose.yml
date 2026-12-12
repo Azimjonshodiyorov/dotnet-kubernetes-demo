@@ -30,6 +30,8 @@ services:
     environment:
       ConnectionStrings__Postgres: Host=postgres;Database=demo;Username=demo;Password=${POSTGRES_PASSWORD}
       ConnectionStrings__Redis: redis:6379
+      ASPNETCORE_ENVIRONMENT: Development
+      Identity__Enabled: 'false'
       OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4317
     depends_on:
       postgres:

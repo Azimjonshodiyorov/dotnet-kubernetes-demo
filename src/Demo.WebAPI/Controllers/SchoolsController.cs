@@ -1,4 +1,6 @@
 using Demo.Application;
+using Demo.WebAPI.Authorization;
+using Microsoft.AspNetCore.Authorization;
 using Demo.Application.Features.Schools;
 using Demo.Domain;
 using Demo.WebAPI.Contracts;
@@ -18,6 +20,7 @@ public sealed class SchoolsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Policy = IdentityExtensions.ReadSchools)]
     public async Task<IActionResult> List(CancellationToken cancellationToken)
     {
         var schools = await _schools.List(cancellationToken);
@@ -29,6 +32,7 @@ public sealed class SchoolsController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Policy = IdentityExtensions.WriteSchools)]
     public async Task<IActionResult> Create(
         CreateSchool command,
         CancellationToken cancellationToken)
