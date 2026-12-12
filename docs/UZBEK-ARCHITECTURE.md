@@ -33,7 +33,7 @@ At-least-once delivery duplicate bo'lishi mumkin. Cache 30 soniyagacha eskirishi
 ## 4. Har bir konfiguratsiya
 - Directory.Build.props: barcha csproj uchun umumiy .NET target va nullable.
 - Directory.Packages.props: NuGet versiyalarini bitta joyda boshqaradi.
-- global.json: SDK tanlash. latestFeature .NET 8 patch/feature yangilanishiga ruxsat.
+- global.json: SDK tanlash. latestFeature .NET 10 patch/feature yangilanishiga ruxsat.
 - Dockerfile: SDK bilan build, runtime bilan run, image kichikroq.
 - docker-compose.yml: lokal servislarni bitta tarmoqda ishga tushiradi.
 - ConfigMap: maxfiy bo'lmagan env; Secret: maxfiy qiymat. Base64 encryption emas.

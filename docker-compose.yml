@@ -1,12 +1,15 @@
 # Lokal lab: portlar faqat localhostga ochilgan. Production uchun managed servislar va secret store ishlating.
 services:
   postgres:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
+    entrypoint: ["/bin/sh", "-ec", "install -d -o postgres -g postgres -m 700 /archive/wal /archive/base && exec docker-entrypoint.sh postgres -c wal_level=replica -c archive_mode=on -c archive_timeout=300 -c 'archive_command=sh /scripts/archive.sh %p %f'"]
     environment:
       POSTGRES_DB: demo
       POSTGRES_USER: demo
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     volumes:
+      - archive:/archive
+      - ./scripts:/scripts:ro
       - pgdata:/var/lib/postgresql/data
       - ./database/migrations:/docker-entrypoint-initdb.d:ro
     healthcheck:
@@ -14,6 +17,30 @@ services:
       interval: 5s
       timeout: 3s
       retries: 20
+  pgbouncer:
+    image: edoburu/pgbouncer@sha256:8638aa563607256d3c7440437534195f1066a92b68015d89ae9d6b935b444a6d
+    environment:
+      DB_HOST: postgres
+      DB_NAME: demo
+      DB_USER: demo
+      DB_PASSWORD: ${POSTGRES_PASSWORD}
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      DEFAULT_POOL_SIZE: 20
+      MAX_CLIENT_CONN: 200
+      STATS_USERS: demo
+    depends_on:
+      postgres:
+        condition: service_healthy
+  clickhouse:
+    image: clickhouse/clickhouse-server:25.8-alpine
+    environment:
+      CLICKHOUSE_USER: catalog
+      CLICKHOUSE_PASSWORD: ${CLICKHOUSE_PASSWORD:-local_analytics_only}
+    volumes:
+      - analytics:/var/lib/clickhouse
+      - ./database/clickhouse:/docker-entrypoint-initdb.d:ro
+    mem_limit: 1g
   redis:
     image: redis:7-alpine
   rabbitmq:
@@ -28,12 +55,14 @@ services:
       context: .
       dockerfile: docker/api.Dockerfile
     environment:
-      ConnectionStrings__Postgres: Host=postgres;Database=demo;Username=demo;Password=${POSTGRES_PASSWORD}
+      Analytics__Url: http://clickhouse:8123/
+      Analytics__Password: ${CLICKHOUSE_PASSWORD:-local_analytics_only}
+      ConnectionStrings__Postgres: Host=pgbouncer;Maximum Pool Size=15;Database=demo;Username=demo;Password=${POSTGRES_PASSWORD}
       ConnectionStrings__Redis: redis:6379
       OTEL_EXPORTER_OTLP_ENDPOINT: http://collector:4317
-    depends_on:
-      postgres:
-        condition: service_healthy
+      ASPNETCORE_ENVIRONMENT: Development
+      Auth__LocalDemo: "true"
+    depends_on: [pgbouncer, redis, clickhouse]
     ports:
       - "127.0.0.1:8080:8080"
   worker:
@@ -41,11 +70,11 @@ services:
       context: .
       dockerfile: docker/worker.Dockerfile
     environment:
-      ConnectionStrings__Postgres: Host=postgres;Database=demo;Username=demo;Password=${POSTGRES_PASSWORD}
+      Analytics__Url: http://clickhouse:8123/
+      Analytics__Password: ${CLICKHOUSE_PASSWORD:-local_analytics_only}
+      ConnectionStrings__Postgres: Host=pgbouncer;Maximum Pool Size=15;Database=demo;Username=demo;Password=${POSTGRES_PASSWORD}
       RabbitMQ__Uri: amqp://demo:${RABBITMQ_PASSWORD}@rabbitmq:5672/
-    depends_on:
-      postgres:
-        condition: service_healthy
+    depends_on: [pgbouncer, rabbitmq, clickhouse]
     restart: on-failure
   frontend:
     build:
@@ -56,6 +85,7 @@ services:
   prometheus:
     image: prom/prometheus:v2.55.1
     volumes:
+      - ./observability/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
       - ./observability/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
     ports: ["127.0.0.1:9090:9090"]
   grafana:
@@ -80,4 +110,6 @@ services:
       - ./observability/opentelemetry/collector.yml:/etc/otelcol/config.yml:ro
 volumes:
   pgdata:
+  archive:
+  analytics:
   rabbitdata:

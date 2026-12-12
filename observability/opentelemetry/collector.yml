@@ -10,9 +10,18 @@ processors:
 exporters:
   otlp/tempo:
     endpoint: tempo:4317
+    sending_queue:
+      enabled: true
+      queue_size: 512
+    retry_on_failure:
+      enabled: true
+      max_elapsed_time: 300s
     tls:
       insecure: true
 service:
+  telemetry:
+    metrics:
+      address: 0.0.0.0:8888
   pipelines:
     traces:
       receivers: [otlp]

@@ -1,5 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk.Web">
   <ItemGroup>
+    <PackageReference Include="ModelContextProtocol.AspNetCore" />
+    <PackageReference Include="Microsoft.OpenApi" />
+    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <ProjectReference Include="../Demo.Persistence/Demo.Persistence.csproj" />
     <ProjectReference Include="../Demo.Infrastructure/Demo.Infrastructure.csproj" />
     <ProjectReference Include="../Demo.Shared/Demo.Shared.csproj" />

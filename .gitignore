@@ -8,3 +8,6 @@
 *.tfvars
 !*.example.tfvars
 kubeconfig*
+
+.vs/
+**/.angular/

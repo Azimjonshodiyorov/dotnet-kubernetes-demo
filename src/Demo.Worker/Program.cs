@@ -19,5 +19,14 @@ builder.Services.AddSingleton(new ConnectionFactory
 });
 
 builder.Services.AddHostedService<OutboxWorker>();
+builder.Services.AddHttpClient("analytics", client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["Analytics:Url"]!);
+    client.DefaultRequestHeaders.Add("X-ClickHouse-User", "catalog");
+    client.DefaultRequestHeaders.Add("X-ClickHouse-Key", builder.Configuration["Analytics:Password"]);
+    client.Timeout = TimeSpan.FromSeconds(8);
+});
+if (!string.IsNullOrWhiteSpace(builder.Configuration["Analytics:Url"]))
+    builder.Services.AddHostedService<AnalyticsWorker>();
 
 await builder.Build().RunAsync();

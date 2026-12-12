@@ -2,11 +2,13 @@
 
 **Reusable .NET backend, Angular frontend & cloud-native infrastructure starter template**
 
-.NET 8 · Angular 19 · PostgreSQL · Redis · RabbitMQ · Docker · Kubernetes · Helm · Terraform · GitHub Actions · Argo CD · OpenTelemetry
+.NET 10 · Angular 21 · PostgreSQL 16 + pgvector · PgBouncer · ClickHouse · MCP · Redis · RabbitMQ · Docker · Kubernetes · Helm · Terraform · GitHub Actions · Argo CD · OpenTelemetry
 
 Bu repository yangi loyihalarni boshlash, arxitektura qarorlarini tushunish va DevOps amaliyotini o'rganish uchun yaratilgan. School Catalog faqat almashtiriladigan biznes misolidir.
 
-> **Holat:** o'quv shabloni. Authentication, real production infratuzilmasi va yakuniy runtime tekshiruvi talab etiladi. CI natijasini Actions bo'limidan tekshiring. AWS resurslarini yaratish pullik bo'lishi mumkin.
+> **Holat:** o'quv shabloni. Angular login, OIDC provayderi, real production infratuzilmasi va yakuniy runtime tekshiruvi talab etiladi. CI natijasini Actions bo'limidan tekshiring. AWS resurslarini yaratish pullik bo'lishi mumkin.
+
+**[Yangi loyiha yaratish va amaliy mashqlar](docs/START-UZ.md)** · [Lokal OpenAPI](http://localhost:8080/openapi/v1.json)
 
 ## Mundarija
 
@@ -33,7 +35,11 @@ flowchart TB
   U[Browser] --> N[NGINX / Angular]
   N --> A[ASP.NET Core API]
   A --> C[(Redis cache)]
-  A --> P[(PostgreSQL)]
+  A --> Bouncer[PgBouncer] --> P[(PostgreSQL + pgvector)]
+  A --> CH[(ClickHouse)]
+  Analytics[AnalyticsWorker] --> Bouncer
+  Analytics --> CH
+  MCP[MCP client] --> A
   P --> W[Background Worker]
   W --> R[RabbitMQ]
   R --> Q[Idempotent Consumer]
@@ -177,7 +183,9 @@ Batafsil: [O'zbekcha arxitektura](docs/UZBEK-ARCHITECTURE.md) · [Fayllar katalo
 
 ## 6. Lokal ishga tushirish
 
-Talablar: Git, Docker Engine/Desktop + Compose v2; kodni IDEda build qilish uchun .NET 8 SDK. Angular alohida build uchun Node.js 22.
+[Eski bazani yangilash, monitoring va PITR](docs/OPERATIONS-UZ.md)
+
+Talablar: Git, Docker Engine/Desktop + Compose v2; kodni IDEda build qilish uchun .NET 10 SDK. Angular alohida build uchun Node.js 22.12+ (22.x).
 
 ```bash
 git clone https://github.com/Azimjonshodiyorov/dotnet-kubernetes-demo.git
@@ -343,7 +351,7 @@ dotnet test tests/Demo.IntegrationTests
 - Smoke test: API health, POST, GET, metrics; CI consumer natijasini ham tekshiradi.
 - Secrets: .env commit qilinmaydi, productionda secret store ishlating.
 - Auth/RBAC, rate limit, threat model, TLS, backup restore, vulnerability remediation — production oldidan majburiy review.
-- Bu demo API authentication qilmaydi; internetga ochmang.
+- Lokal Compose anonim ishlaydi. Production API uchun Auth__Authority va Auth__Audience majburiy.
 
 ## 12. Yangi loyihaga moslashtirish
 

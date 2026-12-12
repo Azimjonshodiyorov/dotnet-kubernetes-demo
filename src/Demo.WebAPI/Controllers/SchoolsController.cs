@@ -18,6 +18,7 @@ public sealed class SchoolsController : ControllerBase
     }
 
     [HttpGet]
+    [ProducesResponseType<ApiResponse<IReadOnlyList<School>>>(200)]
     public async Task<IActionResult> List(CancellationToken cancellationToken)
     {
         var schools = await _schools.List(cancellationToken);
@@ -29,6 +30,9 @@ public sealed class SchoolsController : ControllerBase
     }
 
     [HttpPost]
+    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "SchoolWrite")]
+    [ProducesResponseType<ApiResponse<School>>(201)]
+    [ProducesResponseType<ProblemDetails>(400)]
     public async Task<IActionResult> Create(
         CreateSchool command,
         CancellationToken cancellationToken)
