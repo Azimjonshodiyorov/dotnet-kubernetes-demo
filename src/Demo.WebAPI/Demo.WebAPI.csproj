@@ -1,1 +1,11 @@
-<Project Sdk="Microsoft.NET.Sdk.Web"><ItemGroup><ProjectReference Include="../Demo.Persistence/Demo.Persistence.csproj"/><ProjectReference Include="../Demo.Infrastructure/Demo.Infrastructure.csproj"/><ProjectReference Include="../Demo.Shared/Demo.Shared.csproj"/><PackageReference Include="prometheus-net.AspNetCore"/><PackageReference Include="OpenTelemetry.Extensions.Hosting"/><PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore"/><PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol"/></ItemGroup></Project>
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="../Demo.Persistence/Demo.Persistence.csproj" />
+    <ProjectReference Include="../Demo.Infrastructure/Demo.Infrastructure.csproj" />
+    <ProjectReference Include="../Demo.Shared/Demo.Shared.csproj" />
+    <PackageReference Include="prometheus-net.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Extensions.Hosting" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
+  </ItemGroup>
+</Project>

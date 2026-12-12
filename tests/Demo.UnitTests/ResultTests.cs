@@ -1,6 +1,25 @@
-using Xunit;
 using Demo.Application.Common;
-public class ResultTests {
- [Fact] public void SuccessHasValue(){var r=Result<int>.Success(42);Assert.True(r.IsSuccess);Assert.Equal(42,r.Value);}
- [Fact] public void FailureHasCode(){var r=Result<int>.Failure("validation","Invalid");Assert.False(r.IsSuccess);Assert.Equal("validation",r.Error!.Code);}
+using Xunit;
+
+namespace Demo.UnitTests;
+
+public sealed class ResultTests
+{
+    [Fact]
+    public void Success_HasValue()
+    {
+        var result = Result<int>.Success(42);
+
+        Assert.True(result.IsSuccess);
+        Assert.Equal(42, result.Value);
+    }
+
+    [Fact]
+    public void Failure_HasErrorCode()
+    {
+        var result = Result<int>.Failure("validation", "Invalid");
+
+        Assert.False(result.IsSuccess);
+        Assert.Equal("validation", result.Error!.Code);
+    }
 }
