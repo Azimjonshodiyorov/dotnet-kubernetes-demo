@@ -1,0 +1,16 @@
+# Local connection-pool lab; not a high-availability cluster.
+services:
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.24.1-p0
+    environment:
+      DATABASE_URL: ${PGBOUNCER_DATABASE_URL:?Set PostgreSQL URI}
+      POOL_MODE: transaction
+      AUTH_TYPE: scram-sha-256
+      MAX_CLIENT_CONN: 200
+      DEFAULT_POOL_SIZE: 20
+    ports: ["127.0.0.1:6432:5432"]
+  postgres-exporter:
+    image: prometheuscommunity/postgres-exporter:v0.17.1
+    environment:
+      DATA_SOURCE_NAME: ${POSTGRES_EXPORTER_DSN:?Set monitoring role DSN}
+    ports: ["127.0.0.1:9187:9187"]

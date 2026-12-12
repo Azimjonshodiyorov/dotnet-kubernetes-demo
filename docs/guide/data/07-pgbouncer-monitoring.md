@@ -1,0 +1,2 @@
+# PgBouncer and PostgreSQL exporter lab
+Use docker/optional/pgbouncer.compose.yaml with a reachable external PostgreSQL DSN. For a database running on host use the platform-specific host gateway or a shared network. Do not expose DB credentials in command history. Exporter role must be least privilege (for example pg_monitor after review). Add an internal Prometheus scrape target for exporter port 9187. Check pool saturation, server/client connections, lock waits and replication lag. Images and config are examples not executed in this environment.
