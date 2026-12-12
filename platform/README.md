@@ -21,3 +21,7 @@ python -m unittest discover -s platform/tests -v
 new mavjud school-cloud .NET template'ni lokal install qilib, yangi solution yaratadi va tanlangan komponentlar rejasini saqlaydi. Tanlov hali paketlar va klasterlarni avtomatik o'rnatmaydi. Generated solution build/test talab qiladi. Cloud resurslari avtomatik yaratilmaydi. Portalni internetga chiqarmang.
 
 [Capacity va architecture](../docs/enterprise/scale-100m.md) · [Laboratoriyalar](../labs/README.md) · [Adoption matrix](../docs/enterprise/technology-adoption.md)
+
+## Golden reference module scaffold
+
+`python platform/cli.py module --entity Course --plural Courses` prints a dry-run with four files copied from the actual School reference pattern. Add `--apply` to write new files; existing files are never overwritten. Use `--project ../Atlas` for a generated starter. The scaffold intentionally only creates domain, command, validator and unit tests; customize fields and implement repository/SQL/API according to verified business requirements. This is not a full CRUD generator.

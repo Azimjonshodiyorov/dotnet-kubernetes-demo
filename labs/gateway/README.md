@@ -1,0 +1,2 @@
+# Gateway API
+Sample HTTPRoute targets the existing demo api service. Install compatible Gateway API CRDs and a reviewed controller (Cilium, Envoy Gateway, etc.) in a disposable local cluster. Create Gateway enterprise-gateway in demo namespace with an HTTP listener and approved GatewayClass. Apply the HTTPRoute with explicit local context; inspect Accepted/ResolvedRefs. TLS, WAF, trusted proxies and production quotas require separate validation. This is not a complete gateway installation.

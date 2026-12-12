@@ -5,6 +5,7 @@ import math
 from pathlib import Path
 import re
 import subprocess
+from scaffold import preview, apply
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = json.loads((ROOT / "platform/catalog.json").read_text(encoding="utf-8"))
@@ -51,6 +52,11 @@ def main():
     new = subs.add_parser("new")
     new.add_argument("--plan", type=Path, required=True)
     new.add_argument("--out", type=Path, required=True)
+    module = subs.add_parser("module")
+    module.add_argument("--entity", required=True)
+    module.add_argument("--plural", required=True)
+    module.add_argument("--project", type=Path, default=ROOT)
+    module.add_argument("--apply", action="store_true")
     args = parser.parse_args()
     try:
         if args.command == "list":
@@ -60,6 +66,12 @@ def main():
         elif args.command == "plan":
             result = plan(args.name, [x.strip() for x in args.features.split(",") if x.strip()])
             write_new(args.out, result)
+        elif args.command == "module":
+            files = preview(args.project, args.entity, args.plural)
+            if args.apply:
+                apply(files)
+            result = {"applied": args.apply, "files": {str(p): c for p, c in files.items()},
+                      "notice": "Domain, command, validator and tests only. Review business fields and add persistence/API explicitly."}
         else:
             raw = json.loads(args.plan.read_text(encoding="utf-8"))
             result = plan(raw["name"], [t["name"] for t in raw["features"]])

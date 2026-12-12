@@ -1,0 +1,2 @@
+# Expand / contract migration
+Use a dedicated local database; run expand.sql with psql -v ON_ERROR_STOP=1. This small transaction illustrates the schema and validation steps, not a production online migration. Production separates expand, dual-write compatibility, bounded backfill, validate, read switch and contract into separate releases. Use lock_timeout and batch sizes; measure locks, replica lag and rollback. pgroll and Atlas are optional tools to evaluate, not installed here.

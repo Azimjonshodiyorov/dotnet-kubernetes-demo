@@ -18,3 +18,4 @@ jobs:
       - run: python platform/cli.py list --group database
       - run: python platform/cli.py capacity
       - run: node --check platform/app.js
+      - run: python platform/cli.py module --entity Course --plural Courses
