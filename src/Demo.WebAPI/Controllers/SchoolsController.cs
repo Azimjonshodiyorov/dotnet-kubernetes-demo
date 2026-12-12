@@ -32,7 +32,7 @@ public sealed class SchoolsController : ControllerBase
     }
 
     [HttpPost]
-    [Microsoft.AspNetCore.Authorization.Authorize(Policy = "SchoolWrite")]
+    [Authorize(Policy = IdentityExtensions.WriteSchools)]
     [ProducesResponseType<ApiResponse<School>>(201)]
     [ProducesResponseType<ProblemDetails>(400)]
     public async Task<IActionResult> Create(
