@@ -27,6 +27,10 @@ public sealed partial class EnterpriseStore
         EnterpriseAction.DownloadFile => new("viewer", false, """
             SELECT jsonb_build_object('name',name,'data',encode(data,'base64'))::text FROM enterprise.stored_file WHERE tenant_id=@tenant AND id=@id
             """),
+        EnterpriseAction.ArchiveFileRequested => new("admin", false, """
+            SELECT jsonb_build_object('tenantId',tenant_id,'data',encode(data,'base64'))::text
+            FROM enterprise.stored_file WHERE tenant_id=@tenant AND id=@id
+            """),
         EnterpriseAction.DeleteFile => new("admin", true, """
             WITH removed AS (DELETE FROM enterprise.stored_file WHERE tenant_id=@tenant AND id=@id RETURNING octet_length(data) AS size),
             released AS (UPDATE enterprise.quota SET file_used_bytes=file_used_bytes-removed.size FROM removed WHERE tenant_id=@tenant RETURNING file_used_bytes)

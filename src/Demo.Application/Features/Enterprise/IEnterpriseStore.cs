@@ -38,7 +38,8 @@ public enum EnterpriseAction
     DocumentHistory,
     DeleteFile,
     SaveFileQuota,
-    RenameOrganization
+    RenameOrganization,
+    ArchiveFileRequested
 }
 
 public interface IEnterpriseStore

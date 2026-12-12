@@ -25,7 +25,9 @@ public static class DependencyInjection
             NpgsqlDataSource.Create(enterpriseConnection ?? connectionString));
         services.AddScoped<IEnterpriseStore>(provider => new EnterpriseStore(
             provider.GetRequiredKeyedService<NpgsqlDataSource>("enterprise"),requireEnterpriseRls));
-        services.AddScoped<IIdempotentSchoolCreator, IdempotentSchoolCreator>();
+        services.AddScoped<IdempotentSchoolCreator>();
+        services.AddScoped<IIdempotentSchoolCreator>(provider =>
+            provider.GetRequiredService<IdempotentSchoolCreator>());
         services.AddScoped<IRequestAudit, PostgresRequestAudit>();
         services.AddScoped<ISchoolReadService, SchoolReadService>();
         services.AddDbContext<DemoDbContext>(options => options.UseNpgsql(connectionString));

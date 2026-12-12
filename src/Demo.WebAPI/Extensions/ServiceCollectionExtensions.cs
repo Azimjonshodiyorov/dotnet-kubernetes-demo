@@ -2,13 +2,19 @@ using Demo.WebAPI.Authorization;
 using System.Threading.RateLimiting;
 using Demo.Application;
 using Demo.Infrastructure;
+using Demo.Infrastructure.Http;
+using Demo.Infrastructure.Storage;
 using Demo.Persistence;
+using Demo.Persistence.Transactions;
+using Demo.WebAPI.Controllers;
 using Demo.WebAPI.Filters;
 using Demo.WebAPI.HealthChecks;
 using Demo.WebAPI.Middlewares;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using OpenTelemetry.Trace;
+using OpenTelemetry.Logs;
+using OpenTelemetry.Resources;
 
 namespace Demo.WebAPI.Extensions;
 
@@ -34,7 +40,14 @@ public static class ServiceCollectionExtensions
 
         services.AddPersistence(postgres, configuration.GetConnectionString("Enterprise"),
             requireEnterpriseRls: !environment.IsDevelopment());
-        services.AddInfrastructure<PostgresSchools>(configuration.GetConnectionString("Redis"));
+        services.AddInfrastructure<PostgresSchools, IdempotentSchoolCreator>(configuration.GetConnectionString("Redis"),
+            configuration["Redis:KeyPrefix"] ?? "demo");
+        services.AddObjectStorage(configuration, environment.IsDevelopment());
+        if (!services.AddAnalyticsClient(configuration))
+            services.AddHttpClient();
+        services.AddScoped<CatalogQueries>();
+        services.AddMcpServer().WithHttpTransport(options => options.Stateless = true)
+            .WithTools<CatalogQueries>();
         services.AddDemoIdentity(configuration, environment);
         services.AddOpenApi();
         AddRequestRateLimiter(services);
@@ -42,15 +55,13 @@ public static class ServiceCollectionExtensions
         services.AddHealthChecks()
             .AddCheck<DatabaseHealth>("postgres", tags: ["ready"]);
 
-        services.AddOpenTelemetry().WithTracing(tracing =>
+        if (!string.IsNullOrWhiteSpace(configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
         {
-            tracing.AddAspNetCoreInstrumentation();
-
-            if (!string.IsNullOrWhiteSpace(configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
-            {
-                tracing.AddOtlpExporter();
-            }
-        });
+            services.AddOpenTelemetry()
+                .ConfigureResource(resource => resource.AddService("demo-api"))
+                .WithTracing(tracing => tracing.AddAspNetCoreInstrumentation().AddOtlpExporter())
+                .WithLogging(logging => logging.AddOtlpExporter());
+        }
 
         return services;
     }
@@ -64,7 +75,9 @@ public static class ServiceCollectionExtensions
 
             options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(
                 context => RateLimitPartition.GetFixedWindowLimiter(
-                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    context.User.FindFirst("sub") is { } subject
+                        ? $"user:{subject.Value}"
+                        : $"ip:{context.Connection.RemoteIpAddress}",
                     _ => new FixedWindowRateLimiterOptions
                     {
                         PermitLimit = 120,

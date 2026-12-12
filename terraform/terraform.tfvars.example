@@ -1,0 +1,17 @@
+# Nusxa oling, AWS region va mavjud AZ nomlarini o'zingizga moslang.
+region      = "eu-central-1"
+azs         = ["eu-central-1a", "eu-central-1b"]
+name_prefix = "demo"
+
+# Faqat kerakli servislarni yoqing.
+enable_ecr   = false
+enable_rds   = false
+enable_redis = false
+enable_iam   = false
+
+rds_deletion_protection = true
+# Redis uchun TF_VAR_redis_auth_token ni secret store orqali bering.
+iam_service_account = { namespace = "demo", name = "external-secrets" }
+iam_secret_arns     = []
+# IAM uchun haqiqiy ilova siri ARNini kiriting. Misol:
+# iam_secret_arns = ["arn:aws:secretsmanager:eu-central-1:123456789012:secret:demo/postgres-AbCd01"]

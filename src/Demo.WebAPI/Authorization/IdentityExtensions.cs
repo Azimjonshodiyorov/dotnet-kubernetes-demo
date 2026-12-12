@@ -49,6 +49,8 @@ public static class IdentityExtensions
                 .AddJwtBearer(options =>
                 {
                     options.Authority = authority;
+                    if (environment.IsDevelopment() && configuration["Identity:MetadataAddress"] is { Length: > 0 } metadata)
+                        options.MetadataAddress = metadata;
                     options.Audience = audience;
                     options.RequireHttpsMetadata = !environment.IsDevelopment();
                     options.MapInboundClaims = false;

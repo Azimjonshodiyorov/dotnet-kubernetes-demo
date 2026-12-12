@@ -2,6 +2,8 @@ using Microsoft.AspNetCore.Mvc;
 using Npgsql;
 using System.Text.Json;
 using ModelContextProtocol.Server;
+using Demo.WebAPI.Authorization;
+using Microsoft.AspNetCore.Authorization;
 
 namespace Demo.WebAPI.Controllers;
 
@@ -46,6 +48,7 @@ public sealed class CatalogQueries(NpgsqlDataSource db)
 }
 
 [ApiController, Route("api/catalog")]
+[Authorize(Policy = IdentityExtensions.ReadSchools)]
 public sealed class CatalogController(CatalogQueries queries, NpgsqlDataSource db,
     IHttpClientFactory clients, IConfiguration config) : ControllerBase
 {

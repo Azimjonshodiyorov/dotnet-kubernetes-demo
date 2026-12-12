@@ -1,13 +1,16 @@
+using System.Diagnostics;
 using System.Text;
+using System.Text.Json;
+using Demo.Shared;
 using Npgsql;
 using RabbitMQ.Client;
+using RabbitMQ.Client.Events;
 
 namespace Demo.Worker.Services;
 
 public sealed class OutboxWorker : BackgroundService
 {
-    private const string QueueName = "demo.school.created";
-
+    private readonly string _queue;
     private readonly NpgsqlDataSource _dataSource;
     private readonly ConnectionFactory _connectionFactory;
     private readonly ILogger<OutboxWorker> _logger;
@@ -15,8 +18,14 @@ public sealed class OutboxWorker : BackgroundService
     public OutboxWorker(
         NpgsqlDataSource dataSource,
         ConnectionFactory connectionFactory,
-        ILogger<OutboxWorker> logger)
+        ILogger<OutboxWorker> logger,
+        IConfiguration? configuration = null)
     {
+        _queue = configuration?["RabbitMQ:Queue"] ?? "demo.school.created";
+        if (string.IsNullOrWhiteSpace(_queue) || _queue.StartsWith("amq.", StringComparison.OrdinalIgnoreCase) ||
+            Encoding.UTF8.GetByteCount(_queue + ".dead") > 255)
+            throw new InvalidOperationException("Invalid RabbitMQ:Queue name.");
+
         _dataSource = dataSource;
         _connectionFactory = connectionFactory;
         _logger = logger;
@@ -31,16 +40,17 @@ public sealed class OutboxWorker : BackgroundService
                 using var connection = _connectionFactory.CreateConnection();
                 using var channel = connection.CreateModel();
 
-                channel.QueueDeclare(QueueName + ".dead", true, false, false, null);
-                channel.QueueDeclare(QueueName, true, false, false, null);
+                channel.QueueDeclare(_queue + ".dead", true, false, false, null);
+                channel.QueueDeclare(_queue, true, false, false, null);
                 channel.ConfirmSelect();
+                _logger.LogInformation("Outbox connected to queue {Queue}", _queue);
 
                 while (!stoppingToken.IsCancellationRequested)
                 {
-                    await PublishAsync(channel, stoppingToken);
-                    await ConsumeAsync(channel, stoppingToken);
-
-                    await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
+                    var published = await PublishAsync(channel, stoppingToken);
+                    var consumed = await ConsumeAsync(channel, stoppingToken);
+                    if (!published && !consumed)
+                        await Task.Delay(TimeSpan.FromSeconds(2), stoppingToken);
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested)
@@ -49,14 +59,14 @@ public sealed class OutboxWorker : BackgroundService
             }
             catch (Exception exception)
             {
-                _logger.LogWarning(exception, "Outbox worker reconnecting.");
+                _logger.LogWarning("Outbox reconnecting after {ErrorType}", exception.GetType().Name);
 
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken);
             }
         }
     }
 
-    private async Task PublishAsync(IModel channel, CancellationToken cancellationToken)
+    private async Task<bool> PublishAsync(IModel channel, CancellationToken cancellationToken)
     {
         await using var connection =
             await _dataSource.OpenConnectionAsync(cancellationToken);
@@ -83,29 +93,21 @@ public sealed class OutboxWorker : BackgroundService
         await using (var reader = await selectCommand.ExecuteReaderAsync(cancellationToken))
         {
             if (!await reader.ReadAsync(cancellationToken))
-            {
-                await reader.CloseAsync();
-                await transaction.CommitAsync(cancellationToken);
-
-                return;
-            }
+                return false;
 
             eventId = reader.GetGuid(0);
             payload = reader.GetString(1);
         }
 
+        using var activity = WorkerTelemetry.Activities.StartActivity("outbox publish", ActivityKind.Producer);
+        activity?.SetTag("messaging.message.id", eventId.ToString());
         var properties = channel.CreateBasicProperties();
-        properties.Persistent = true;
         properties.MessageId = eventId.ToString();
+        properties.ContentType = "application/json";
+        if (activity?.Id is { } traceParent)
+            properties.Headers = new Dictionary<string, object> { ["traceparent"] = Encoding.UTF8.GetBytes(traceParent) };
 
-        channel.BasicPublish(
-            exchange: "",
-            routingKey: QueueName,
-            mandatory: false,
-            basicProperties: properties,
-            body: Encoding.UTF8.GetBytes(payload));
-
-        channel.WaitForConfirmsOrDie(TimeSpan.FromSeconds(5));
+        PublishConfirmed(channel, _queue, properties, Encoding.UTF8.GetBytes(payload));
 
         const string updateSql = """
             UPDATE outbox
@@ -121,26 +123,32 @@ public sealed class OutboxWorker : BackgroundService
 
         await updateCommand.ExecuteNonQueryAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
+        return true;
     }
 
-    private async Task ConsumeAsync(IModel channel, CancellationToken cancellationToken)
+    private async Task<bool> ConsumeAsync(IModel channel, CancellationToken cancellationToken)
     {
-        var message = channel.BasicGet(QueueName, autoAck: false);
+        var message = channel.BasicGet(_queue, autoAck: false);
 
         if (message is null)
-        {
-            return;
-        }
+            return false;
 
-        if (!Guid.TryParse(message.BasicProperties.MessageId, out var eventId))
+        using var activity = WorkerTelemetry.Activities.StartActivity(
+            "school.created process", ActivityKind.Consumer, ReadParent(message.BasicProperties));
+        if (!Guid.TryParse(message.BasicProperties.MessageId, out var eventId) ||
+            eventId == Guid.Empty || ReadEvent(message.Body) is not { } school)
         {
-            channel.BasicPublish("", QueueName + ".dead", false, message.BasicProperties, message.Body);
-            channel.WaitForConfirmsOrDie(TimeSpan.FromSeconds(5));
+            activity?.SetStatus(ActivityStatusCode.Error, "Invalid school event");
+            // Do not copy expiration or other delivery options onto the retained message.
+            var dead = channel.CreateBasicProperties();
+            dead.MessageId = message.BasicProperties.MessageId;
+            PublishConfirmed(channel, _queue + ".dead", dead, message.Body);
             channel.BasicAck(message.DeliveryTag, multiple: false);
-
-            return;
+            _logger.LogWarning("Invalid school event routed to {Queue}.dead", _queue);
+            return true;
         }
 
+        activity?.SetTag("messaging.message.id", eventId.ToString());
         // Idempotency: qayta yetkazilgan event unique PK orqali ajratiladi.
         const string sql = """
             WITH inserted AS (
@@ -157,11 +165,59 @@ public sealed class OutboxWorker : BackgroundService
         await using var command = _dataSource.CreateCommand(sql);
 
         command.Parameters.AddWithValue(eventId);
-        command.Parameters.AddWithValue(Encoding.UTF8.GetString(message.Body.Span));
+        command.Parameters.AddWithValue(JsonSerializer.Serialize(school));
 
         await command.ExecuteNonQueryAsync(cancellationToken);
 
         // ACK DB amali muvaffaqiyatli tugagandan keyin yuboriladi.
         channel.BasicAck(message.DeliveryTag, multiple: false);
+        return true;
+    }
+
+    internal static SchoolCreated? ReadEvent(ReadOnlyMemory<byte> body)
+    {
+        try
+        {
+            var school = JsonSerializer.Deserialize<SchoolCreated>(body.Span);
+            return school is not null && school.Id != Guid.Empty &&
+                   !string.IsNullOrWhiteSpace(school.Name) && !school.Name.Contains('\0') &&
+                   !string.IsNullOrWhiteSpace(school.Region) && !school.Region.Contains('\0')
+                ? school : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static ActivityContext ReadParent(IBasicProperties properties)
+    {
+        if (properties.Headers?.TryGetValue("traceparent", out var value) == true &&
+            value is byte[] bytes &&
+            ActivityContext.TryParse(Encoding.UTF8.GetString(bytes), null, isRemote: true, out var parent))
+            return parent;
+        return default;
+    }
+
+    private static void PublishConfirmed(IModel channel, string queue, IBasicProperties properties,
+        ReadOnlyMemory<byte> body)
+    {
+        // One in-flight publish per channel. The broker returns unroutable messages before confirming them.
+        var returned = false;
+        void OnReturn(object? sender, BasicReturnEventArgs args) => Volatile.Write(ref returned, true);
+
+        properties.Persistent = true;
+        channel.BasicReturn += OnReturn;
+        try
+        {
+            channel.BasicPublish("", queue, mandatory: true, properties, body);
+            channel.WaitForConfirmsOrDie(TimeSpan.FromSeconds(5));
+            if (Volatile.Read(ref returned))
+                throw new InvalidOperationException("RabbitMQ returned an unroutable message.");
+        }
+        finally
+        {
+            channel.BasicReturn -= OnReturn;
+        }
     }
 }

@@ -20,6 +20,7 @@ public sealed class SchoolsController : ControllerBase
     }
 
     [HttpGet]
+    [Authorize(Policy = IdentityExtensions.ReadSchools)]
     [ProducesResponseType<ApiResponse<IReadOnlyList<School>>>(200)]
     public async Task<IActionResult> List(CancellationToken cancellationToken)
     {

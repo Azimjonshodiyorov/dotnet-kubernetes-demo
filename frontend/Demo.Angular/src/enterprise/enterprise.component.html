@@ -1,55 +1,134 @@
 <section class="workspace">
-  <header><div><small>ENTERPRISE / OPERATIONS</small><h2>Universal modullar</h2></div><span>Local lab / API console</span></header>
-  <div class="layout">
-    <nav aria-label="Modullar">
-      @for(screen of screens;track screen.path){
-        <button type="button" [class.active]="selected().path===screen.path" [disabled]="busy()" (click)="open(screen)">{{screen.title}}</button>
-      }
-    </nav>
-    <div class="content">
-      <h3>{{selected().title}}</h3>
-      <div class="toolbar">
-        @if(selected().path.includes('{id}')){
-          <input placeholder="Hujjat UUID" aria-label="Hujjat UUID" [value]="resourceId()" (input)="resourceId.set($any($event.target).value)">
-        }
-        @if(selected().path==='search'){
-          <input placeholder="Qidiruv" aria-label="Qidiruv" [value]="query()" (input)="query.set($any($event.target).value)">
-        } @else {
-          @if(['members','organizations','documents','audit','notifications','files','integration/events','jobs','export/organizations'].includes(selected().path)){
-            <input placeholder="Keyset cursor (ixtiyoriy)" aria-label="Keyset cursor" [value]="cursor()" (input)="cursor.set($any($event.target).value)">
-          }
-        }
-        <button type="button" [disabled]="busy()" (click)="load()">Yangilash</button>
-        <button type="button" [disabled]="data()===null||busy()" (click)="export()">JSON eksport</button>
-      </div>
-      <div class="toolbar">
-        @for(item of selected().actions||[];track item.label){
-          <button type="button" [disabled]="busy()" (click)="choose(item)">{{item.label}}</button>
-        }
-      </div>
-      @if(action();as a){
-        <div class="editor">
-          <h4>{{a.label}}</h4>
-          @if(a.fields.length){
-            <label>Resource UUID<input [value]="resourceId()" (input)="resourceId.set($any($event.target).value)"></label>
-          }
-          <label>Request JSON<textarea rows="7" [value]="input()" (input)="input.set($any($event.target).value)"></textarea></label>
-          <button type="button" [disabled]="busy()" (click)="submit()">Bajarish</button>
+    <header>
+        <div>
+            <small>ENTERPRISE</small>
+            <h2>Universal modullar</h2>
         </div>
-      }
-      @if(selected().path==='files'){
-        <div class="editor">
-          <label>Fayl (1 MiB gacha)<input type="file" [disabled]="busy()" (change)="upload($event)"></label>
-          <label>Yuklash uchun UUID<input [value]="downloadId()" (input)="downloadId.set($any($event.target).value)"></label>
-          <button [disabled]="busy()" (click)="download()">Faylni olish</button>
+        <span>{{ session.config()?.enabled ? 'Shaxsiy hisob' : 'Lokal demo' }}</span>
+    </header>
+    <div class="layout">
+        <nav aria-label="Modullar">
+            @for (screen of screens; track screen.path) {
+                <button
+                    type="button"
+                    [class.active]="selected().path === screen.path"
+                    [disabled]="busy()"
+                    (click)="open(screen)"
+                >
+                    {{ screen.title }}
+                </button>
+            }
+        </nav>
+        <div class="content">
+            <h3>{{ selected().title }}</h3>
+            <div class="toolbar">
+                @if (selected().path.includes('{id}')) {
+                    <input
+                        placeholder="Hujjat UUID"
+                        aria-label="Hujjat UUID"
+                        [value]="resourceId()"
+                        (input)="resourceId.set($any($event.target).value)"
+                    />
+                }
+                @if (selected().path === 'search') {
+                    <input
+                        placeholder="Qidiruv"
+                        aria-label="Qidiruv"
+                        [value]="query()"
+                        (input)="query.set($any($event.target).value)"
+                        (keyup.enter)="load()"
+                    />
+                } @else {
+                    @if (
+                        [
+                            'members',
+                            'organizations',
+                            'documents',
+                            'documents/{id}/history',
+                            'audit',
+                            'notifications',
+                            'files',
+                            'integration/events',
+                            'jobs',
+                            'export/organizations',
+                        ].includes(selected().path)
+                    ) {
+                        <input
+                            placeholder="Keyset cursor (ixtiyoriy)"
+                            aria-label="Keyset cursor"
+                            [value]="cursor()"
+                            (input)="cursor.set($any($event.target).value)"
+                        />
+                    }
+                }
+                <button type="button" [disabled]="busy()" (click)="load()">Yangilash</button>
+                <button type="button" [disabled]="data() === null || busy()" (click)="export()">
+                    JSON eksport
+                </button>
+            </div>
+            <div class="toolbar">
+                @for (item of selected().actions || []; track item.label) {
+                    <button type="button" [disabled]="busy()" (click)="choose(item)">
+                        {{ item.label }}
+                    </button>
+                }
+            </div>
+            @if (action(); as a) {
+                <div class="editor">
+                    <h4>{{ a.label }}</h4>
+                    @if (a.path.includes('{id}')) {
+                        <label
+                            >Resource UUID<input
+                                [value]="resourceId()"
+                                (input)="resourceId.set($any($event.target).value)"
+                        /></label>
+                    }
+                    @if (a.method !== 'DELETE') {
+                        <label
+                            >So‘rov JSON<textarea
+                                rows="7"
+                                [value]="input()"
+                                (input)="input.set($any($event.target).value)"
+                            ></textarea>
+                        </label>
+                    }
+                    <button type="button" [disabled]="busy()" (click)="submit()">Bajarish</button>
+                </div>
+            }
+            @if (selected().path === 'files') {
+                <div class="editor">
+                    <label
+                        >Fayl (1 MiB gacha)<input
+                            type="file"
+                            [disabled]="busy()"
+                            (change)="upload($event)"
+                    /></label>
+                    <label
+                        >Fayl UUID<input
+                            [value]="downloadId()"
+                            (input)="downloadId.set($any($event.target).value)"
+                    /></label>
+                    <button [disabled]="busy()" (click)="download()">Faylni olish</button>
+                    @if (session.config()?.storageEnabled) {
+                        <button [disabled]="busy()" (click)="archive()">Arxivga nusxalash</button>
+                    }
+                </div>
+            }
+            @if (error()) {
+                <p role="alert">{{ error() }}</p>
+            }
+            @if (busy()) {
+                <p role="status">So‘rov bajarilmoqda...</p>
+            }
+            @if (message()) {
+                <p role="status">{{ message() }}</p>
+            }
+            @if (data() !== null) {
+                <pre>{{ data() | json }}</pre>
+            } @else if (!busy() && !error()) {
+                <p>Ma’lumotlarni yuklash uchun Yangilash tugmasini bosing.</p>
+            }
         </div>
-      }
-      @if(error()){<p role="alert">{{error()}}</p>}
-      @if(busy()){<p role="status">So‘rov bajarilmoqda...</p>}
-      @if(message()){<p role="status">{{message()}}</p>}
-      @if(data()!==null){<pre>{{data() | json}}</pre>}
-      @else{<p>Ma’lumotlarni yuklash uchun Yangilash tugmasini bosing.</p>}
     </div>
-  </div>
-  <footer>OIDC login hali ulanmagan. Demo a’zoligi faqat lokal, izolyatsiyalangan Development muhitida ishlaydi.</footer>
+    <footer>Amallar tashkilotdagi a’zoligingiz va huquqlaringizga bog‘liq.</footer>
 </section>

@@ -48,6 +48,13 @@ public sealed class PostgresSchools : ISchoolRepository
         await using var transaction =
             await connection.BeginTransactionAsync(cancellationToken);
 
+        await InsertWithEventAsync(connection, transaction, school, JsonSerializer.Serialize(school), cancellationToken);
+        await transaction.CommitAsync(cancellationToken);
+    }
+
+    internal static async Task InsertWithEventAsync(NpgsqlConnection connection, NpgsqlTransaction transaction,
+        School school, string json, CancellationToken cancellationToken)
+    {
         const string insertSchoolSql = """
             INSERT INTO schools (id, name, region)
             VALUES ($1, $2, $3)
@@ -71,9 +78,8 @@ public sealed class PostgresSchools : ISchoolRepository
             new NpgsqlCommand(insertOutboxSql, connection, transaction);
 
         outboxCommand.Parameters.AddWithValue(Guid.NewGuid());
-        outboxCommand.Parameters.AddWithValue(JsonSerializer.Serialize(school));
+        outboxCommand.Parameters.AddWithValue(json);
 
         await outboxCommand.ExecuteNonQueryAsync(cancellationToken);
-        await transaction.CommitAsync(cancellationToken);
     }
 }

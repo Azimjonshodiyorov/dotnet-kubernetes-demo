@@ -4,8 +4,21 @@ services:
     image: quay.io/keycloak/keycloak:26.1.4
     command: ["start-dev", "--import-realm"]
     environment:
+      KC_HOSTNAME: http://localhost:8180
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KEYCLOAK_LAB_PASSWORD: ${KEYCLOAK_LAB_PASSWORD:?Set lab login password}
       KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN_USER:?Set admin user}
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:?Set admin password}
     ports: ["127.0.0.1:8180:8080"]
     volumes:
-      - ./keycloak/realm.json:/opt/keycloak/data/import/demo-realm.json:ro
+      - ./docker/optional/keycloak/realm.json:/opt/keycloak/data/import/demo-realm.json:ro
+  api:
+    depends_on:
+      keycloak: {condition: service_started}
+    environment:
+      Identity__Enabled: "true"
+      Identity__Authority: http://localhost:8180/realms/demo
+      Identity__MetadataAddress: http://keycloak:8080/realms/demo/.well-known/openid-configuration
+      Identity__Audience: demo-api
+      Identity__ClientId: demo-ui
+      Enterprise__LocalLab: "false"

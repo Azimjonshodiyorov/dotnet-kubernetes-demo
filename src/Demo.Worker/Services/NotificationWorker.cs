@@ -1,4 +1,6 @@
+using System.Diagnostics;
 using Demo.Application.Common;
+using Demo.Infrastructure.Notifications;
 using Npgsql;
 
 namespace Demo.Worker.Services;
@@ -32,7 +34,8 @@ public sealed class NotificationWorker : BackgroundService
         {
             try
             {
-                await DispatchAsync(stoppingToken);
+                if (await DispatchAsync(stoppingToken))
+                    continue;
             }
             catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
             {
@@ -44,55 +47,87 @@ public sealed class NotificationWorker : BackgroundService
         }
     }
 
-    private async Task DispatchAsync(CancellationToken cancellationToken)
+    private async Task<bool> DispatchAsync(CancellationToken cancellationToken)
     {
         await using var connection = await _dataSource.OpenConnectionAsync(cancellationToken);
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         const string selectSql = """
-            SELECT id FROM notification_outbox
+            SELECT id, delivered_providers FROM notification_outbox
             WHERE sent_at IS NULL AND attempts < 5 AND next_attempt_at <= now()
             ORDER BY next_attempt_at, id
             LIMIT 1 FOR UPDATE SKIP LOCKED
             """;
 
         await using var select = new NpgsqlCommand(selectSql, connection, transaction);
-        if (await select.ExecuteScalarAsync(cancellationToken) is not Guid id)
+        Guid id;
+        HashSet<string> delivered;
+        await using (var reader = await select.ExecuteReaderAsync(cancellationToken))
         {
-            return;
+            if (!await reader.ReadAsync(cancellationToken))
+                return false;
+
+            id = reader.GetGuid(0);
+            delivered = new HashSet<string>(reader.GetFieldValue<string[]>(1), StringComparer.Ordinal);
         }
 
-        var sent = false;
-
-        try
-        {
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
-            timeout.CancelAfter(TimeSpan.FromSeconds(15));
-
-            foreach (var sender in _senders)
-            {
-                await sender.SendAsync("A school event was processed.", timeout.Token);
-            }
-
-            sent = true;
-        }
-        catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
-        {
-            _logger.LogWarning("Provider delivery failed: {Type}", exception.GetType().Name);
-        }
+        using var activity = WorkerTelemetry.Activities.StartActivity("notification dispatch");
+        activity?.SetTag("messaging.message.id", id.ToString());
+        var sent = await DeliverAsync(id, delivered, cancellationToken);
+        if (!sent)
+            activity?.SetStatus(ActivityStatusCode.Error, "Delivery failed");
 
         const string updateSql = """
             UPDATE notification_outbox
             SET attempts = attempts + 1,
                 sent_at = CASE WHEN $2 THEN now() ELSE NULL END,
+                delivered_providers = $3,
                 next_attempt_at = now() + make_interval(secs => (30 * power(2, attempts))::int)
             WHERE id = $1
+            RETURNING attempts
             """;
 
         await using var update = new NpgsqlCommand(updateSql, connection, transaction);
         update.Parameters.AddWithValue(id);
         update.Parameters.AddWithValue(sent);
-        await update.ExecuteNonQueryAsync(cancellationToken);
+        update.Parameters.AddWithValue(delivered.ToArray());
+        var attempts = (int)(await update.ExecuteScalarAsync(cancellationToken))!;
         await transaction.CommitAsync(cancellationToken);
+        if (!sent && attempts == 5)
+            _logger.LogError("Notification exhausted retries for event {EventId}", id);
+        return true;
+    }
+
+    internal async Task<bool> DeliverAsync(Guid id, HashSet<string> delivered, CancellationToken cancellationToken)
+    {
+        var sent = true;
+        foreach (var sender in _senders)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var provider = sender switch
+            {
+                TelegramSender => "telegram",
+                EmailSender => "smtp",
+                _ => sender.GetType().Name
+            };
+            if (delivered.Contains(provider))
+                continue;
+
+            try
+            {
+                using var timeout = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                timeout.CancelAfter(TimeSpan.FromSeconds(15));
+                await sender.SendAsync("A school event was processed.", timeout.Token);
+                delivered.Add(provider);
+            }
+            catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
+            {
+                sent = false;
+                _logger.LogWarning("Delivery to {Provider} failed for event {EventId}: {ErrorType}",
+                    provider, id, exception.GetType().Name);
+            }
+        }
+
+        return sent;
     }
 }

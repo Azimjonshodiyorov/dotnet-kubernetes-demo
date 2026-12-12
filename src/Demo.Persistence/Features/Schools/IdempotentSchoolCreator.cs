@@ -52,7 +52,10 @@ public sealed class IdempotentSchoolCreator : IIdempotentSchoolCreator
             INSERT INTO idempotency_requests
                 (actor, operation, request_key, request_hash, expires_at)
             VALUES ($1, 'create-school', $2, $3, now() + interval '24 hours')
-            ON CONFLICT DO NOTHING
+            ON CONFLICT (actor, operation, request_key) DO UPDATE
+                SET request_hash = excluded.request_hash, expires_at = excluded.expires_at,
+                    response_json = NULL, status_code = NULL
+                WHERE idempotency_requests.expires_at <= now()
             """;
 
         await using var claim = new NpgsqlCommand(claimSql, connection, transaction);
@@ -88,24 +91,7 @@ public sealed class IdempotentSchoolCreator : IIdempotentSchoolCreator
         var school = School.Create(command.Name, command.Region);
         var json = JsonSerializer.Serialize(school);
 
-        const string insertSql = """
-            INSERT INTO schools (id, name, region) VALUES ($1, $2, $3);
-            """;
-
-        await using var insert = new NpgsqlCommand(insertSql, connection, transaction);
-        insert.Parameters.AddWithValue(school.Id);
-        insert.Parameters.AddWithValue(school.Name);
-        insert.Parameters.AddWithValue(school.Region);
-        await insert.ExecuteNonQueryAsync(cancellationToken);
-
-        const string outboxSql = """
-            INSERT INTO outbox (id, payload) VALUES ($1, CAST($2 AS jsonb))
-            """;
-
-        await using var outbox = new NpgsqlCommand(outboxSql, connection, transaction);
-        outbox.Parameters.AddWithValue(Guid.NewGuid());
-        outbox.Parameters.AddWithValue(json);
-        await outbox.ExecuteNonQueryAsync(cancellationToken);
+        await PostgresSchools.InsertWithEventAsync(connection, transaction, school, json, cancellationToken);
 
         const string responseSql = """
             UPDATE idempotency_requests

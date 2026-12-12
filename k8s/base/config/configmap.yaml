@@ -4,3 +4,6 @@ metadata:
   name: demo-config
 data:
   ASPNETCORE_HTTP_PORTS: "8080"
+  ASPNETCORE_ENVIRONMENT: Production
+  DOTNET_ENVIRONMENT: Production
+  Identity__Enabled: "true"

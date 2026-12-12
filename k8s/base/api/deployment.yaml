@@ -10,18 +10,50 @@ spec:
     metadata:
       labels: {app: api}
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+        runAsGroup: 1654
+        fsGroup: 1654
+        seccompProfile: {type: RuntimeDefault}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
       containers:
         - name: api
           image: demo-api:local
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
           ports: [{containerPort: 8080}]
           resources:
             requests: {cpu: 100m, memory: 128Mi}
             limits: {cpu: 500m, memory: 512Mi}
           envFrom:
+            - secretRef: {name: demo-api-secret}
             - configMapRef: {name: demo-config}
-            - secretRef: {name: demo-secret}
+          env:
+            - name: ConnectionStrings__Postgres
+              valueFrom: {secretKeyRef: {name: demo-api-secret, key: ConnectionStrings__Postgres}}
+            - name: ConnectionStrings__Enterprise
+              valueFrom: {secretKeyRef: {name: demo-api-secret, key: ConnectionStrings__Enterprise}}
+            - name: Identity__Authority
+              valueFrom: {secretKeyRef: {name: demo-api-secret, key: Identity__Authority}}
+            - name: Identity__Audience
+              valueFrom: {secretKeyRef: {name: demo-api-secret, key: Identity__Audience}}
+          startupProbe:
+            httpGet: {path: /health/live, port: 8080}
+            periodSeconds: 5
+            failureThreshold: 24
           readinessProbe:
             httpGet: {path: /health/ready, port: 8080}
+            timeoutSeconds: 3
+            periodSeconds: 5
           livenessProbe:
             httpGet: {path: /health/live, port: 8080}
+            timeoutSeconds: 3

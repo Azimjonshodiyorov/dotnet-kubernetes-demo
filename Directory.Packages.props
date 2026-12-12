@@ -23,7 +23,7 @@
     <PackageVersion Include="Scalar.AspNetCore" Version="2.12.21" />
     <PackageVersion Include="Dapper" Version="2.1.100" />
     <PackageVersion Include="Npgsql.EntityFrameworkCore.PostgreSQL" Version="10.0.2" />
-    <PackageVersion Include="AWSSDK.S3" Version="4.0.0" />
+    <PackageVersion Include="AWSSDK.S3" Version="4.1.4.3" />
     <PackageVersion Include="Testcontainers.PostgreSql" Version="4.17.0" />
     <PackageVersion Include="WireMock.Net" Version="2.31.0" />
   </ItemGroup>

@@ -1,0 +1,117 @@
+<div>
+    <form (submit)="save($event, name, region)">
+        <label
+            >Maktab nomi<input
+                #name
+                required
+                maxlength="200"
+                [disabled]="saving()"
+                placeholder="12-maktab"
+        /></label>
+        <label
+            >Hudud<input #region required maxlength="100" [disabled]="saving()" placeholder="Samarqand"
+        /></label>
+        <button [disabled]="saving()">{{ saving() ? 'Saqlanmoqda…' : '+ Qo‘shish' }}</button>
+    </form>
+    <section>
+        <div class="tools">
+            <h2>Ro‘yxat · {{ result().page }}-sahifa</h2>
+            <input
+                #term
+                type="search"
+                aria-label="Qidirish"
+                placeholder="Nom yoki hudud bo‘yicha"
+                maxlength="200"
+                [disabled]="saving()"
+                [value]="search()"
+                (input)="filter(term.value)"
+            />
+            <button [disabled]="busy() || saving()" (click)="load(result().page)">Yangilash</button>
+            @if (search()) {
+                <button [disabled]="saving()" (click)="filter('')">Barchasi</button>
+            }
+        </div>
+        @if (error()) {
+            <p role="alert">{{ error() }}</p>
+        }
+        @if (busy() || saving()) {
+            <p role="status">{{ saving() ? 'Maktab saqlanmoqda…' : 'Ro‘yxat yuklanmoqda…' }}</p>
+        }
+        @if (confirmation()) {
+            <p role="status">{{ confirmation() }}</p>
+        }
+        @for (s of result().items; track s.id) {
+            <article>
+                <b>{{ s.name }}</b
+                ><span>{{ s.region }}</span>
+            </article>
+        } @empty {
+            @if (!busy() && !saving() && !error()) {
+                <p>
+                    {{
+                        search() || result().page > 1
+                            ? 'Natija topilmadi.'
+                            : 'Birinchi maktabni qo‘shing.'
+                    }}
+                </p>
+            }
+        }
+        @if (result().page > 1 || result().hasMore) {
+            <nav class="tools" aria-label="Sahifalar">
+                <button
+                    [disabled]="busy() || saving() || result().page === 1"
+                    (click)="load(result().page - 1)"
+                >
+                    Oldingi
+                </button>
+                <button
+                    [disabled]="busy() || saving() || !result().hasMore"
+                    (click)="load(result().page + 1)"
+                >
+                    Keyingi
+                </button>
+            </nav>
+        }
+    </section>
+    <section>
+        <div class="tools">
+            <h2>Hududlar hisoboti</h2>
+            <button [disabled]="loadingReport() || loadingFeed()" (click)="refreshInsights()">
+                Yangilash
+            </button>
+        </div>
+        <small>Eng ko‘p maktabga ega 100 hudud. Ma’lumotlar kechikib yangilanishi mumkin.</small>
+        <p role="status">{{ reportStatus() }}</p>
+        @for (r of regions(); track r.region) {
+            <article>
+                <b>{{ r.region }}</b
+                ><span>{{ r.total }} ta</span>
+            </article>
+        }
+        <h2>Oxirgi xabarlar</h2>
+        <p role="status">{{ feedStatus() }}</p>
+        @for (n of notifications(); track n.id) {
+            <article>
+                {{ n.name }} qo‘shildi <span>{{ n.region }}</span>
+            </article>
+        }
+    </section>
+    <section>
+        <div class="tools">
+            <h2>Yordam</h2>
+            <input
+                #query
+                aria-label="Yordam qidirish"
+                maxlength="300"
+                placeholder="Masalan, maktab"
+                (keyup.enter)="help(query.value)"
+            />
+            <button [disabled]="searching()" (click)="help(query.value)">Izlash</button>
+        </div>
+        <p role="status">{{ helpStatus() }}</p>
+        @for (a of answers(); track a.question) {
+            <b>{{ a.question }}</b>
+            <p>{{ a.response }}</p>
+        }
+    </section>
+</div>

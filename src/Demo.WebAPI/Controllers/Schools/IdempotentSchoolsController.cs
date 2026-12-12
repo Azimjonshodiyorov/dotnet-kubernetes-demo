@@ -26,6 +26,8 @@ public sealed class IdempotentSchoolsController : ControllerBase
         CancellationToken cancellationToken)
     {
         var actor = User.FindFirst("sub")?.Value;
+        if (User.Identity?.IsAuthenticated == true && string.IsNullOrWhiteSpace(actor))
+            return Forbid();
 
         // Authenticated production users are isolated; local lab uses one demo actor.
         var result = await _creator.CreateAsync(

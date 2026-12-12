@@ -37,7 +37,8 @@ public sealed partial class EnterpriseStore
             SELECT jsonb_build_object('documentLimit',document_limit,'documentCount',document_count,'fileLimitBytes',file_limit_bytes,'fileUsedBytes',file_used_bytes)::text FROM enterprise.quota WHERE tenant_id=@tenant
             """),
         EnterpriseAction.SaveQuota => new("admin", true, """
-            UPDATE enterprise.quota SET document_limit=@limit WHERE tenant_id=@tenant RETURNING jsonb_build_object('documentLimit',document_limit,'documentCount',document_count,'fileLimitBytes',file_limit_bytes,'fileUsedBytes',file_used_bytes)::text
+            UPDATE enterprise.quota SET document_limit=@limit WHERE tenant_id=@tenant AND @limit>=document_count
+            RETURNING jsonb_build_object('documentLimit',document_limit,'documentCount',document_count,'fileLimitBytes',file_limit_bytes,'fileUsedBytes',file_used_bytes)::text
             """),
         EnterpriseAction.SaveFileQuota => new("admin", true, """
             UPDATE enterprise.quota SET file_limit_bytes=@limit WHERE tenant_id=@tenant AND @limit>=file_used_bytes

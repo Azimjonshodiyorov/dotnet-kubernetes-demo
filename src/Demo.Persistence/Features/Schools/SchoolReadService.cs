@@ -20,13 +20,17 @@ public sealed class SchoolReadService : ISchoolReadService
     {
         var page = Math.Clamp(query.Page, 1, 10000);
         var pageSize = Math.Clamp(query.PageSize, 1, 100);
+        var search = query.Search?.Trim();
+        var pattern = string.IsNullOrEmpty(search) ? null :
+            "%" + search.Replace("!", "!!").Replace("%", "!%").Replace("_", "!_") + "%";
 
         // SQL identifier faqat allowlist orqali tanlanadi; input SQLga qo'shilmaydi.
         var direction = query.Descending ? "DESC" : "ASC";
         var sql = $"""
             SELECT id, name, region
             FROM schools
-            WHERE (@Search IS NULL OR strpos(lower(name), lower(@Search)) > 0)
+            WHERE (CAST(@Search AS text) IS NULL
+                OR name ILIKE @Search ESCAPE '!' OR region ILIKE @Search ESCAPE '!')
             ORDER BY name {direction}, id {direction}
             LIMIT @Take OFFSET @Skip
             """;
@@ -38,7 +42,7 @@ public sealed class SchoolReadService : ISchoolReadService
                 sql,
                 new
                 {
-                    Search = string.IsNullOrWhiteSpace(query.Search) ? null : query.Search.Trim(),
+                    Search = pattern,
                     Take = pageSize + 1,
                     Skip = (page - 1) * pageSize
                 },

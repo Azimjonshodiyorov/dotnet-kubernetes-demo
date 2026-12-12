@@ -6,4 +6,10 @@
 **/node_modules
 **/dist
 .env
+.env.*
+.serena
+.codex
+**/Properties/launchSettings.json
+**/*.tfstate*
+**/*.tfvars
 **/.terraform

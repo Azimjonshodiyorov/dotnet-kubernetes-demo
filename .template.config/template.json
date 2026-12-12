@@ -67,6 +67,7 @@
         "**/*.tfstate*",
         "**/*.tfvars",
         "**/.env",
+        "**/Properties/launchSettings.json",
         "**/*.user",
         "**/*.pfx",
         "**/*.pem",

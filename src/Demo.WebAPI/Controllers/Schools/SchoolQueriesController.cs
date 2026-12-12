@@ -23,6 +23,8 @@ public sealed class SchoolQueriesController : ControllerBase
         [FromQuery] SchoolQuery query,
         CancellationToken cancellationToken)
     {
+        if (query.Search?.Length > 200)
+            return Problem(statusCode: 400, title: "Search must be at most 200 characters.");
         var page = await _reader.QueryAsync(query, cancellationToken);
 
         return Ok(new ApiResponse<SchoolPage>(true, page, HttpContext.TraceIdentifier));

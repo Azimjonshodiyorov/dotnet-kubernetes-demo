@@ -1,6 +1,20 @@
 {
   "realm": "demo",
   "enabled": true,
+  "users": [
+    {
+      "id": "10000000-0000-0000-0000-000000000002",
+      "username": "lab-admin",
+      "enabled": true,
+      "firstName": "Demo",
+      "lastName": "Admin",
+      "email": "admin@example.invalid",
+      "emailVerified": true,
+      "attributes": {"tenant_id": ["10000000-0000-0000-0000-000000000001"]},
+      "realmRoles": ["schools.read", "schools.write"],
+      "credentials": [{"type": "password", "value": "${KEYCLOAK_LAB_PASSWORD}", "temporary": false}]
+    }
+  ],
   "roles": {
     "realm": [
       {
@@ -30,7 +44,8 @@
         "http://localhost:4200"
       ],
       "attributes": {
-        "pkce.code.challenge.method": "S256"
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:4200/"
       },
       "protocolMappers": [
         {

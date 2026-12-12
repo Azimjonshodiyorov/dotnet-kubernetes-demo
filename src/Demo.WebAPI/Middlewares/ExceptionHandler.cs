@@ -21,7 +21,10 @@ public sealed class ExceptionHandler : IExceptionHandler
         if (exception is EnterpriseException expected)
         {
             context.Response.StatusCode = expected.Status;
-            await context.Response.WriteAsJsonAsync(new ProblemDetails { Status = expected.Status, Title = expected.Message }, cancellationToken);
+            var details = new ProblemDetails { Status = expected.Status, Title = expected.Message };
+            details.Extensions["traceId"] = context.TraceIdentifier;
+            await context.Response.WriteAsJsonAsync(details, options: null,
+                contentType: "application/problem+json", cancellationToken: cancellationToken);
             return true;
         }
 

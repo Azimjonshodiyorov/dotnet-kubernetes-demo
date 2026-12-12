@@ -7,6 +7,9 @@
     "strict": true,
     "skipLibCheck": true
   },
+  "angularCompilerOptions": {
+    "strictTemplates": true
+  },
   "files": [
     "src/main.ts"
   ]

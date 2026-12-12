@@ -10,12 +10,37 @@ spec:
     metadata:
       labels: {app: worker}
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1654
+        runAsGroup: 1654
+        fsGroup: 1654
+        seccompProfile: {type: RuntimeDefault}
+      volumes:
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
       containers:
         - name: worker
           image: demo-worker:local
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: ["ALL"]}
+          volumeMounts:
+            - {name: tmp, mountPath: /tmp}
           envFrom:
-            - secretRef: {name: demo-secret}
+            - secretRef: {name: demo-worker-secret}
+          env:
+            - {name: DOTNET_ENVIRONMENT, value: Production}
+            - {name: Enterprise__JobsEnabled, value: "true"}
+            - name: ConnectionStrings__Postgres
+              valueFrom: {secretKeyRef: {name: demo-worker-secret, key: ConnectionStrings__Postgres}}
+            - name: ConnectionStrings__EnterpriseJobs
+              valueFrom: {secretKeyRef: {name: demo-worker-secret, key: ConnectionStrings__EnterpriseJobs}}
+            - name: RabbitMQ__Uri
+              valueFrom: {secretKeyRef: {name: demo-worker-secret, key: RabbitMQ__Uri}}
           resources:
             requests: {cpu: 50m, memory: 64Mi}
             limits: {cpu: 250m, memory: 256Mi}

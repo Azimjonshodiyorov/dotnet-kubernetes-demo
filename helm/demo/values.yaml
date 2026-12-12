@@ -1,6 +1,14 @@
 api:
   image: demo-api:local
   replicas: 2
+  secretName: demo-api-secret
 frontend:
   image: demo-frontend:local
-secretName: demo-secret
+  replicas: 1
+worker:
+  enabled: true
+  image: demo-worker:local
+  replicas: 1
+  secretName: demo-worker-secret
+  jobsEnabled: true
+imagePullSecrets: []

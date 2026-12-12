@@ -8,6 +8,8 @@ receivers:
 processors:
   batch: {}
 exporters:
+  otlphttp/loki:
+    endpoint: http://loki:3100/otlp
   otlp/tempo:
     endpoint: tempo:4317
     sending_queue:
@@ -23,6 +25,10 @@ service:
     metrics:
       address: 0.0.0.0:8888
   pipelines:
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlphttp/loki]
     traces:
       receivers: [otlp]
       processors: [batch]

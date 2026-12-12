@@ -17,6 +17,28 @@ namespace Demo.IntegrationTests;
 
 public class ApiTests
 {
+    [Theory]
+    [InlineData("Development", false)]
+    [InlineData("Production", true)]
+    public async Task LoginDiscoveryIsPublicAndOmitsSecrets(string environment, bool enabled)
+    {
+        using var host = Host(environment);
+        using var client = host.CreateClient();
+        var settings = await client.GetFromJsonAsync<System.Text.Json.JsonElement>("/api/auth/config");
+        Assert.Equal(enabled, settings.GetProperty("enabled").GetBoolean());
+        Assert.Equal(enabled ? "https://issuer.invalid" : "", settings.GetProperty("authority").GetString());
+        Assert.False(settings.GetProperty("storageEnabled").GetBoolean());
+        Assert.False(settings.TryGetProperty("clientSecret", out _));
+    }
+
+    [Fact]
+    public async Task AnalyticsCanBeDisabledIndependently()
+    {
+        using var host = Host("Development");
+        using var client = host.CreateClient();
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, (await client.GetAsync("/api/catalog/regions")).StatusCode);
+    }
+
     private static WebApplicationFactory<Program> Host(string environment) =>
         new WebApplicationFactory<Program>().WithWebHostBuilder(builder =>
         {

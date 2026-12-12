@@ -10,7 +10,7 @@ namespace Demo.Infrastructure;
 /// </summary>
 public sealed class CachedSchools : ISchoolRepository
 {
-    private const string CacheKey = "demo:schools:v1";
+    private readonly string _cacheKey;
     private static readonly TimeSpan CacheLifetime = TimeSpan.FromSeconds(30);
 
     private readonly ISchoolRepository _repository;
@@ -18,10 +18,11 @@ public sealed class CachedSchools : ISchoolRepository
 
     public CachedSchools(
         ISchoolRepository repository,
-        IConnectionMultiplexer redis)
+        IConnectionMultiplexer redis, string prefix = "demo")
     {
         _repository = repository;
         _redis = redis;
+        _cacheKey = $"{prefix}:schools:v1";
     }
 
     public async Task<IReadOnlyList<School>> List(
@@ -31,7 +32,7 @@ public sealed class CachedSchools : ISchoolRepository
 
         try
         {
-            var value = await cache.StringGetAsync(CacheKey);
+            var value = await cache.StringGetAsync(_cacheKey);
 
             if (value.HasValue &&
                 JsonSerializer.Deserialize<List<School>>(value.ToString()) is { } schools)
@@ -53,7 +54,7 @@ public sealed class CachedSchools : ISchoolRepository
         try
         {
             await cache.StringSetAsync(
-                CacheKey,
+                _cacheKey,
                 JsonSerializer.Serialize(rows),
                 CacheLifetime);
         }
@@ -68,10 +69,14 @@ public sealed class CachedSchools : ISchoolRepository
     public async Task Add(School school, CancellationToken cancellationToken)
     {
         await _repository.Add(school, cancellationToken);
+        await InvalidateAsync();
+    }
 
+    internal async Task InvalidateAsync()
+    {
         try
         {
-            await _redis.GetDatabase().KeyDeleteAsync(CacheKey);
+            await _redis.GetDatabase().KeyDeleteAsync(_cacheKey);
         }
         catch (RedisException)
         {

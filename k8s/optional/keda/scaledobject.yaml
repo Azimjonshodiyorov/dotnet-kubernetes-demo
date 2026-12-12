@@ -7,7 +7,7 @@ metadata:
 spec:
   secretTargetRef:
     - parameter: host
-      name: demo-secret
+      name: demo-worker-secret
       key: RabbitMQ__Uri
 ---
 apiVersion: keda.sh/v1alpha1

@@ -12,12 +12,15 @@ jobs:
         with:
           dotnet-version: '10.0.x'
       - run: dotnet build Demo.sln -c Release
-      - run: dotnet test tests/Demo.UnitTests -c Release --no-build
-      - run: dotnet test tests/Demo.ArchitectureTests -c Release --no-build
-      - run: dotnet test tests/Demo.IntegrationTests -c Release --no-build --filter FullyQualifiedName~ApiTests
-      - run: dotnet test tests/Demo.IntegrationTests -c Release --no-build --filter "FullyQualifiedName~EnterpriseStoreTests|FullyQualifiedName~EnterpriseRlsTests"
+      - run: dotnet test Demo.sln -c Release --no-build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - working-directory: frontend/Demo.Angular
+        run: npm ci && npm test && npm run build
       - run: cp .env.example .env
       - run: docker compose config -q
+      - run: docker compose -f docker-compose.yml -f docker/optional/keycloak.compose.yaml -f docker/optional/storage.compose.yaml config -q
       - run: docker compose up --build -d
       - run: bash scripts/smoke.sh
       - name: Check outbox consumer

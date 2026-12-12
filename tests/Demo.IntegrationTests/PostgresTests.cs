@@ -9,8 +9,7 @@ public sealed class PostgresTests
     [Fact]
     public async Task DatabaseResponds()
     {
-        await using var database = new PostgreSqlBuilder()
-            .WithImage("postgres:16")
+        await using var database = new PostgreSqlBuilder("postgres:16")
             .Build();
 
         await database.StartAsync();

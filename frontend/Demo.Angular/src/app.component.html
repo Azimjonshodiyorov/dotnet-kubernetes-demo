@@ -1,0 +1,30 @@
+<main>
+    <header>
+        <div>
+            <strong>TA’LIM &nbsp; / &nbsp; REYESTR</strong>
+            <h1>Maktablar katalogi</h1>
+        </div>
+        @if (session.user(); as user) {
+            <div class="profile">
+                <span>{{
+                    user.profile.name || user.profile.preferred_username || user.profile.email
+                }}</span>
+                <button [disabled]="session.pending()" (click)="session.redirect()">Chiqish</button>
+            </div>
+        }
+    </header>
+    @if (session.error()) {
+        <p role="alert">{{ session.error() }}</p>
+    }
+    @if (session.pending()) {
+        <p role="status">Kuting…</p>
+    } @else if (session.ready()) {
+        <app-catalog />
+        <app-enterprise />
+    } @else if (session.config()) {
+        <p>Katalogdan foydalanish uchun hisobingizga kiring.</p>
+        <button (click)="session.redirect()">Tizimga kirish</button>
+    } @else {
+        <button (click)="session.initialize()">Qayta urinish</button>
+    }
+</main>

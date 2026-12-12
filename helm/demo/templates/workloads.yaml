@@ -1,34 +1,109 @@
-{{- range $name, $port := dict "api" 8080 "frontend" 80 }}
+{{- if and .Values.worker.enabled (eq .Values.api.secretName .Values.worker.secretName) }}
+{{- fail "api.secretName and worker.secretName must refer to different Secrets" }}
+{{- end }}
+{{- range $name, $port := dict "api" 8080 "frontend" 80 "worker" 0 }}
+{{- $component := index $.Values $name }}
+{{- if or (ne $name "worker") $component.enabled }}
+{{- $uid := ternary 101 1654 (eq $name "frontend") }}
 ---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: {{ $name }}
 spec:
-  replicas: {{ if eq $name "api" }}{{ $.Values.api.replicas }}{{ else }}1{{ end }}
+  replicas: {{ $component.replicas }}
   selector:
     matchLabels: {app: {{ $name }}}
   template:
     metadata:
       labels: {app: {{ $name }}}
     spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: {{ $uid }}
+        runAsGroup: {{ $uid }}
+        fsGroup: {{ $uid }}
+        seccompProfile: {type: RuntimeDefault}
+      {{- with $.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      volumes:
+        {{- if eq $name "frontend" }}
+        - name: cache
+          emptyDir: {sizeLimit: 128Mi}
+        - name: run
+          emptyDir: {sizeLimit: 1Mi}
+        {{- else }}
+        - name: tmp
+          emptyDir: {sizeLimit: 64Mi}
+        {{- end }}
       containers:
         - name: {{ $name }}
-          image: {{ (index $.Values $name).image | quote }}
+          image: {{ required (printf "%s.image is required" $name) $component.image | quote }}
           imagePullPolicy: IfNotPresent
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: ["ALL"]
+              {{- if eq $name "frontend" }}
+              add: ["NET_BIND_SERVICE"]
+              {{- end }}
+          volumeMounts:
+            {{- if eq $name "frontend" }}
+            - {name: cache, mountPath: /var/cache/nginx}
+            - {name: run, mountPath: /var/run}
+            {{- else }}
+            - {name: tmp, mountPath: /tmp}
+            {{- end }}
+          {{- if $port }}
           ports: [{containerPort: {{ $port }}}]
+          {{- end }}
           resources:
             requests: {cpu: 100m, memory: 128Mi}
             limits: {cpu: 500m, memory: 512Mi}
-          {{- if eq $name "api" }}
+          {{- if ne $name "frontend" }}
+          {{- $secret := required (printf "%s.secretName is required" $name) $component.secretName }}
+          {{- $keys := list "ConnectionStrings__Postgres" }}
           envFrom:
-            - secretRef:
-                name: {{ $.Values.secretName }}
-          readinessProbe:
-            httpGet: {path: /health/ready, port: 8080}
-          livenessProbe:
-            httpGet: {path: /health/live, port: 8080}
+            - secretRef: {name: {{ $secret | quote }}}
+          env:
+            - {name: DOTNET_ENVIRONMENT, value: Production}
+            {{- if eq $name "api" }}
+            - {name: ASPNETCORE_ENVIRONMENT, value: Production}
+            - {name: ASPNETCORE_HTTP_PORTS, value: "8080"}
+            - {name: Identity__Enabled, value: "true"}
+            {{- $keys = concat $keys (list "ConnectionStrings__Enterprise" "Identity__Authority" "Identity__Audience") }}
+            {{- else }}
+            - {name: Enterprise__JobsEnabled, value: {{ $component.jobsEnabled | quote }}}
+            {{- $keys = append $keys "RabbitMQ__Uri" }}
+            {{- if $component.jobsEnabled }}
+            {{- $keys = append $keys "ConnectionStrings__EnterpriseJobs" }}
+            {{- end }}
+            {{- end }}
+            {{- range $key := $keys }}
+            - name: {{ $key }}
+              valueFrom: {secretKeyRef: {name: {{ $secret | quote }}, key: {{ $key }}}}
+            {{- end }}
           {{- end }}
+          {{- if eq $name "api" }}
+          startupProbe:
+            httpGet: {path: /health/live, port: 8080}
+            periodSeconds: 5
+            failureThreshold: 24
+          {{- end }}
+          {{- if $port }}
+          readinessProbe:
+            httpGet: {path: {{ ternary "/health/ready" "/" (eq $name "api") }}, port: {{ $port }}}
+            timeoutSeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: {path: {{ ternary "/health/live" "/" (eq $name "api") }}, port: {{ $port }}}
+            timeoutSeconds: 3
+          {{- end }}
+{{- if $port }}
 ---
 apiVersion: v1
 kind: Service
@@ -39,4 +114,6 @@ spec:
   ports:
     - port: {{ $port }}
       targetPort: {{ $port }}
+{{- end }}
+{{- end }}
 {{- end }}
