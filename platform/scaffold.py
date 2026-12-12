@@ -3,10 +3,10 @@ from pathlib import Path
 import re
 
 REFERENCE = (
-    "src/{prefix}.Domain/School.cs",
+    "src/{prefix}.Domain/Schools/School.cs",
     "src/{prefix}.Application/Features/Schools/CreateSchool.cs",
     "src/{prefix}.Application/Features/Schools/CreateSchoolValidator.cs",
-    "tests/{prefix}.UnitTests/SchoolTests.cs",
+    "tests/{prefix}.UnitTests/Schools/SchoolTests.cs",
 )
 
 def preview(root, entity, plural):
@@ -16,10 +16,10 @@ def preview(root, entity, plural):
     if entity == "School" or plural == "Schools":
         raise ValueError("Choose a new entity and feature name.")
     root = Path(root).resolve()
-    domains = list((root / "src").glob("*.Domain/School.cs"))
+    domains = list((root / "src").glob("*.Domain/Schools/School.cs"))
     if len(domains) != 1:
         raise ValueError("Expected exactly one verified School reference.")
-    prefix = domains[0].parent.name.removesuffix(".Domain")
+    prefix = domains[0].parent.parent.name.removesuffix(".Domain")
     def replace(text):
         return re.sub(r"Schools|School|schools|school", lambda m: {
             "Schools": plural, "School": entity,

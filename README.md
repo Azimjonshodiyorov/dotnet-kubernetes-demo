@@ -16,6 +16,8 @@ Bu repository yangi loyihalarni boshlash, arxitektura qarorlarini tushunish va D
 
 Local portal: run `python -m http.server 8090 --bind 127.0.0.1` in the repository root, then open http://127.0.0.1:8090/platform/. The platform catalogs optional tools and exports a project plan. It does not deploy all technologies or certify production capacity. See each lab's validation status.
 
+[Repository fayllar strukturasi](docs/architecture/repository-layout.md) — feature-based backend placement and stable infrastructure paths.
+
 ## Mundarija
 
 - [Umumiy arxitektura](#1-umumiy-arxitektura)

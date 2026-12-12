@@ -28,10 +28,10 @@ class PlatformTests(unittest.TestCase):
     def test_scaffold(self):
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
-            for reference in ("src/Demo.Domain/School.cs",
+            for reference in ("src/Demo.Domain/Schools/School.cs",
                               "src/Demo.Application/Features/Schools/CreateSchool.cs",
                               "src/Demo.Application/Features/Schools/CreateSchoolValidator.cs",
-                              "tests/Demo.UnitTests/SchoolTests.cs"):
+                              "tests/Demo.UnitTests/Schools/SchoolTests.cs"):
                 path = root / reference
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text("School Schools school schools", encoding="utf-8")
