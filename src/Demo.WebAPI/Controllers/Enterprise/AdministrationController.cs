@@ -30,6 +30,16 @@ public sealed class AdministrationController(IEnterpriseStore store,IConfigurati
     [HttpPost("organizations")]
     public Task<IActionResult> CreateOrganization(NameInput input,CancellationToken token) =>
         Run(EnterpriseAction.CreateOrganization,token,("id",Guid.NewGuid()),("name",Text(input.Name,200)));
+    [HttpPut("organizations/{id:guid}")]
+    public Task<IActionResult> RenameOrganization(Guid id,NameInput input,CancellationToken token) =>
+        Run(EnterpriseAction.RenameOrganization,token,("id",id),("name",Text(input.Name,200)));
+    [HttpPut("quota/files")]
+    public Task<IActionResult> SaveFileQuota(FileQuotaInput input,CancellationToken token)
+    {
+        if(input.Limit is <1 or >1099511627776L) throw new EnterpriseException(400,"Invalid file quota.");
+        return Run(EnterpriseAction.SaveFileQuota,token,("limit",input.Limit));
+    }
+    public sealed record FileQuotaInput(long Limit);
     [HttpGet("audit")]
     public Task<IActionResult> Audit(CancellationToken token,long before=long.MaxValue) =>
         Run(EnterpriseAction.Audit,token,("before",before));

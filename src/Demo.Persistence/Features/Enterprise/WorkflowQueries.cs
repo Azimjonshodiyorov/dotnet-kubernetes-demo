@@ -18,6 +18,11 @@ public sealed partial class EnterpriseStore
         EnterpriseAction.DecideDocument => new("admin", true, """
             UPDATE enterprise.document SET status=@decision,decided_by=@actor,version=version+1 WHERE tenant_id=@tenant AND id=@id AND created_by<>@actor AND status='submitted' AND version=@version RETURNING jsonb_build_object('id',id,'status',status,'version',version)::text
             """),
+        EnterpriseAction.DocumentHistory => new("viewer", false, """
+            SELECT coalesce(jsonb_agg(to_jsonb(q)),'[]')::text FROM
+            (SELECT version,status,actor,created_at AS "createdAt" FROM enterprise.document_history
+             WHERE tenant_id=@tenant AND document_id=@id AND version>@after ORDER BY version LIMIT 100) q
+            """),
         _ => null
     };
 }

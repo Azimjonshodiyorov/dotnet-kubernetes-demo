@@ -3,23 +3,24 @@ import { JsonPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { finalize } from 'rxjs';
 
-type Action = { label:string; method:'POST'|'PUT'; path:string; fields:string[]; example:Record<string,unknown> };
+type Action = { label:string; method:'POST'|'PUT'|'DELETE'; path:string; fields:string[]; example:Record<string,unknown> };
 type Screen = { title:string; path:string; actions?:Action[] };
 const screens:Screen[] = [
  {title:'Umumiy ko‘rinish',path:'dashboard'},
  {title:'Profil',path:'identity'},
  {title:'Huquqlar',path:'permissions'},
  {title:'Foydalanuvchilar',path:'members',actions:[{label:'A’zoni saqlash',method:'PUT',path:'members',fields:[],example:{subject:'lab-editor',displayName:'Editor',role:'editor',active:true}}]},
- {title:'Tashkilotlar',path:'organizations',actions:[{label:'Tashkilot qo‘shish',method:'POST',path:'organizations',fields:[],example:{name:'Tashkilot A'}}]},
+ {title:'Tashkilotlar',path:'organizations',actions:[{label:'Tashkilot qo‘shish',method:'POST',path:'organizations',fields:[],example:{name:'Tashkilot A'}},{label:'Nomini o‘zgartirish',method:'PUT',path:'organizations/{id}',fields:['id'],example:{name:'Yangi nom'}}]},
  {title:'Hujjatlar / Workflow',path:'documents',actions:[
   {label:'Yangi hujjat',method:'POST',path:'documents',fields:[],example:{title:'Ariza'}},
   {label:'Tasdiqlashga yuborish',method:'POST',path:'documents/{id}/submit',fields:['id'],example:{version:1}},
   {label:'Qaror',method:'POST',path:'documents/{id}/decision',fields:['id'],example:{version:2,decision:'approved'}}]},
+ {title:'Hujjat tarixi',path:'documents/{id}/history'},
  {title:'Audit',path:'audit'},
  {title:'Xabarlar',path:'notifications',actions:[
   {label:'Xabar yuborish',method:'POST',path:'notifications',fields:[],example:{recipient:'lab-admin',message:'Salom'}},
   {label:'O‘qilgan deb belgilash',method:'POST',path:'notifications/{id}/read',fields:['id'],example:{}}]},
- {title:'Fayllar',path:'files'},
+ {title:'Fayllar',path:'files',actions:[{label:'Faylni o‘chirish',method:'DELETE',path:'files/{id}',fields:['id'],example:{}}]},
  {title:'Hisobotlar',path:'reports'},
  {title:'Integratsiya',path:'integration/events',actions:[{label:'Event qabul qilish',method:'POST',path:'integration/events',fields:[],example:{key:'sample-event-1',payload:{type:'example'}}}]},
  {title:'Background Jobs',path:'jobs',actions:[{label:'Hisobot navbatga qo‘yish',method:'POST',path:'jobs/summary',fields:[],example:{}}]},
@@ -27,7 +28,7 @@ const screens:Screen[] = [
  {title:'Sozlamalar',path:'settings',actions:[{label:'Sozlama saqlash',method:'PUT',path:'settings',fields:[],example:{key:'locale',value:'uz'}}]},
  {title:'Tarjimalar',path:'localization'},
  {title:'Import / Export',path:'export/organizations',actions:[{label:'Import qilish',method:'POST',path:'import/organizations',fields:[],example:{names:['Tashkilot B','Tashkilot C']}}]},
- {title:'Kvotalar',path:'quota',actions:[{label:'Limit o‘rnatish',method:'PUT',path:'quota',fields:[],example:{limit:10000}}]}
+ {title:'Kvotalar',path:'quota',actions:[{label:'Limit o‘rnatish',method:'PUT',path:'quota',fields:[],example:{limit:10000}},{label:'Fayl kvotasi (byte)',method:'PUT',path:'quota/files',fields:[],example:{limit:104857600}}]}
 ];
 
 @Component({
@@ -55,11 +56,15 @@ export class EnterpriseComponent {
    if(this.busy())return;
    this.selected.set(screen);this.action.set(null);this.data.set(null);this.cursor.set('');this.resourceId.set('');
    this.error.set('');this.message.set('');
-   if(screen.path!=='search')this.load();
+   if(screen.path!=='search'&&!screen.path.includes('{id}'))this.load();
  }
  load(){
    if(this.busy())return;
-   const path=this.selected().path;
+   let path=this.selected().path;
+   if(path.includes('{id}')){
+     const id=this.resourceId().trim();if(!/^[0-9a-fA-F-]{36}$/.test(id)){this.error.set('Resource UUID kiriting.');return;}
+     path=path.replace('{id}',encodeURIComponent(id));
+   }
    let query='';
    if(path==='search')query='?query='+encodeURIComponent(this.query());
    else if(this.cursor().trim())query='?'+(path==='audit'?'before':'after')+'='+encodeURIComponent(this.cursor().trim());
@@ -74,7 +79,8 @@ export class EnterpriseComponent {
    try{body=JSON.parse(this.input());}catch{this.error.set('JSON formati noto‘g‘ri.');return;}
    const id=this.resourceId().trim();
    if(action.fields.length&&!/^[0-9a-fA-F-]{36}$/.test(id)){this.error.set('Resource UUID kiriting.');return;}
-   this.request(action.method,action.path.replace('{id}',encodeURIComponent(id)),body);
+   if(action.method==='DELETE'&&!window.confirm('Fayl o‘chirilsinmi?'))return;
+   this.request(action.method,action.path.replace('{id}',encodeURIComponent(id)),action.method==='DELETE'?undefined:body);
  }
  upload(event:Event){
    const file=(event.target as HTMLInputElement).files?.[0];if(!file||this.busy())return;

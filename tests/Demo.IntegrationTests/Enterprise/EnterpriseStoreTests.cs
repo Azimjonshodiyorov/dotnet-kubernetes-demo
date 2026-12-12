@@ -14,9 +14,11 @@ public sealed class EnterpriseStoreTests
         await using var database=new PostgreSqlBuilder().WithImage("postgres:16").Build();
         await database.StartAsync();
         await using var source=NpgsqlDataSource.Create(database.GetConnectionString());
-        await using(var migration=source.CreateCommand(await File.ReadAllTextAsync(
-            Path.Combine(AppContext.BaseDirectory,"005_enterprise.sql"))))
+        foreach(var file in new[]{"005_enterprise.sql","006_enterprise_rls.sql","007_enterprise_module_limits.sql"})
+        {
+            await using var migration=source.CreateCommand(await File.ReadAllTextAsync(Path.Combine(AppContext.BaseDirectory,file)));
             await migration.ExecuteNonQueryAsync();
+        }
         var tenantA=Guid.NewGuid();var tenantB=Guid.NewGuid();
         await using(var seed=source.CreateCommand("""
             INSERT INTO enterprise.tenant(id,name) VALUES(@a,'A'),(@b,'B');
@@ -51,6 +53,19 @@ public sealed class EnterpriseStoreTests
         Assert.Equal(409,stale.Status);
         var audit=await store.ExecuteAsync(admin,EnterpriseAction.Audit,Args(("before",long.MaxValue)),token);
         Assert.Equal(3,audit.GetArrayLength());
+        var history=await store.ExecuteAsync(editor,EnterpriseAction.DocumentHistory,Args(("id",id),("after",0)),token);
+        Assert.Equal(3,history.GetArrayLength());
+        Assert.Equal("approved",history[2].GetProperty("status").GetString());
+        var foreignHistory=await store.ExecuteAsync(other,EnterpriseAction.DocumentHistory,Args(("id",id),("after",0)),token);
+        Assert.Equal(0,foreignHistory.GetArrayLength());
+        await store.ExecuteAsync(admin,EnterpriseAction.SaveFileQuota,Args(("limit",3L)),token);
+        var fileId=Guid.NewGuid();
+        await store.ExecuteAsync(editor,EnterpriseAction.UploadFile,Args(("id",fileId),("name","a.txt"),("data",new byte[]{1,2,3})),token);
+        var over=await Assert.ThrowsAsync<EnterpriseException>(()=>store.ExecuteAsync(editor,EnterpriseAction.UploadFile,Args(("id",Guid.NewGuid()),("name","b.txt"),("data",new byte[]{4})),token));
+        Assert.Equal(409,over.Status);
+        await store.ExecuteAsync(admin,EnterpriseAction.DeleteFile,Args(("id",fileId)),token);
+        var limits=await store.ExecuteAsync(admin,EnterpriseAction.Quota,Args(),token);
+        Assert.Equal(0L,limits.GetProperty("fileUsedBytes").GetInt64());
     }
     private static CancellationToken TestContextToken()=>CancellationToken.None;
 }
