@@ -1,0 +1,30 @@
+# Enterprise Engineering — o'zbekcha bilimlar bazasi
+
+Har bir mavzu mustaqil qo'llanma: nima uchun, vizual oqim, ishlash prinsipi, yangi loyihaga qo'llash, test va repositorydagi manba.
+
+- [System design va loyiha chegaralari](architecture/01-system-design.md)
+- [Clean Architecture va dependency inversion](architecture/02-clean-architecture.md)
+- [API response, HTTP status va pagination](backend/01-api-contract.md)
+- [FluentValidation va Result Pattern](backend/02-validation-result.md)
+- [Middleware, filter va exception handling](backend/03-middleware.md)
+- [Authentication, Authorization, RBAC va ABAC](backend/04-security.md)
+- [Rate limiting, quota va concurrency](backend/05-rate-limiting.md)
+- [ERD, normalization va schema design](data/01-modeling.md)
+- [Transaction, MVCC va locking](data/02-transactions-locks.md)
+- [Index, EXPLAIN va query optimization](data/03-indexing.md)
+- [Migration, partitioning va reporting](data/04-migrations-partitions.md)
+- [PgBouncer, replication, Patroni va backup](data/05-ha-backup.md)
+- [Redis cache va consistency](integration/01-redis.md)
+- [RabbitMQ, Outbox, Inbox va DLQ](integration/02-rabbitmq.md)
+- [Telegram notification va alert routing](integration/03-telegram.md)
+- [Timeout, retry, circuit breaker va bulkhead](integration/04-resilience.md)
+- [MinIO, OpenSearch, Hangfire va SignalR](integration/05-storage-search-jobs.md)
+- [Docker va Compose](devops/01-docker.md)
+- [Kubernetes core: deployment, service, probes, network](devops/02-kubernetes.md)
+- [KEDA, Cilium, Istio, MetalLB, Velero va policies](devops/03-advanced-kubernetes.md)
+- [CI/CD, Helm, Argo CD va Terraform](devops/04-delivery.md)
+- [Logs, metrics, traces va alerting](operations/01-observability.md)
+- [Testing pyramid va performance](operations/02-testing.md)
+- [Runbook, incident, SLO va disaster recovery](operations/03-incident.md)
+
+[Implementatsiya holati](STATUS.md) · [Asosiy README](../../README.md)
