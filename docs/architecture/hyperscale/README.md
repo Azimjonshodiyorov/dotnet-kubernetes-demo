@@ -2,6 +2,10 @@
 
 **Target architecture, not a deployed cluster.** Inspected main at `833da4e8e46d4e42007321c9737bb31783733625`. Existing code/config is not proof of runtime success. The demo contains .NET 10, Angular, PostgreSQL/pgvector, PgBouncer, Redis, RabbitMQ, ClickHouse, optional Keycloak and S3/MinIO archive, OTel/Prometheus/Grafana/Loki/Tempo; 91 technology catalog entries include planned/lab items. CI was failing at inspection. Do not launch production on this evidence.
 
+## System topology
+
+[Detailed network connections, multi-region cells and incident decision flow (editable Mermaid)](topology.md).
+
 ## Architecture atlas
 
 ### 01 · Network / edge / 3-zone cell
