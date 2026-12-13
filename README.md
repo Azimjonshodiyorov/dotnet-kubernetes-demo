@@ -18,6 +18,10 @@ Bu repository yangi loyihalarni boshlash, arxitektura qarorlarini tushunish va D
 
 **[Yangi loyiha yaratish va amaliy mashqlar](docs/START-UZ.md)** · [Lokal OpenAPI](http://localhost:8080/openapi/v1.json)
 
+## Hyperscale Architecture Atlas
+
+[Network, app, data, monitoring and recovery diagrams](docs/architecture/hyperscale/README.md) · [Module technology selection](docs/architecture/hyperscale/modules.md) · [Incident and replacement runbook](docs/architecture/hyperscale/operations.md). Target design, not a provisioned or load-tested cluster. For the interactive local atlas open `docs/architecture/hyperscale/atlas.html` in a browser.
+
 ## Enterprise Engineering Platform
 
 [Local control center](platform/README.md) · [Technology catalog](docs/enterprise/technology-adoption.md) · [50–100M target architecture](docs/enterprise/scale-100m.md) · [Independent labs](labs/README.md)
