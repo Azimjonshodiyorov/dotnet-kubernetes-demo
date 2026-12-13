@@ -22,6 +22,10 @@ Bu repository yangi loyihalarni boshlash, arxitektura qarorlarini tushunish va D
 
 [Network, app, data, monitoring and recovery diagrams](docs/architecture/hyperscale/README.md) · [Module technology selection](docs/architecture/hyperscale/modules.md) · [Incident and replacement runbook](docs/architecture/hyperscale/operations.md). Target design, not a provisioned or load-tested cluster. For the interactive local atlas open `docs/architecture/hyperscale/atlas.html` in a browser.
 
+## Adaptive Project Builder v2
+
+[Dependency-aware project profiles and generator](platform/README.md#adaptive-project-builder-v2--first-implementation). Existing optional Compose integrations are selected automatically; planned capabilities are explicitly blocked by default. This is not a production deployment generator.
+
 ## Enterprise Engineering Platform
 
 [Local control center](platform/README.md) · [Technology catalog](docs/enterprise/technology-adoption.md) · [50–100M target architecture](docs/enterprise/scale-100m.md) · [Independent labs](labs/README.md)

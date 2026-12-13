@@ -1,0 +1,318 @@
+{
+  "schema": 1,
+  "modules": {
+    "identity": {
+      "requires": [],
+      "stack": [
+        "Keycloak",
+        "OIDC PKCE"
+      ],
+      "status": "local-option",
+      "overlay": "docker/optional/keycloak.compose.yaml"
+    },
+    "tenancy": {
+      "requires": [
+        "identity"
+      ],
+      "stack": [
+        "PostgreSQL RLS"
+      ],
+      "status": "baseline"
+    },
+    "organization": {
+      "requires": [
+        "tenancy"
+      ],
+      "stack": [
+        "PostgreSQL"
+      ],
+      "status": "baseline"
+    },
+    "workflow": {
+      "requires": [
+        "organization"
+      ],
+      "stack": [
+        "SQL state machine",
+        "Transactional history"
+      ],
+      "status": "baseline"
+    },
+    "audit": {
+      "requires": [
+        "tenancy"
+      ],
+      "stack": [
+        "PostgreSQL audit"
+      ],
+      "status": "baseline"
+    },
+    "notifications": {
+      "requires": [
+        "tenancy"
+      ],
+      "stack": [
+        "RabbitMQ",
+        "Worker"
+      ],
+      "status": "baseline"
+    },
+    "files": {
+      "requires": [
+        "tenancy"
+      ],
+      "stack": [
+        "PostgreSQL bytea quota"
+      ],
+      "status": "baseline"
+    },
+    "storage": {
+      "requires": [
+        "files"
+      ],
+      "stack": [
+        "S3 API",
+        "MinIO archive"
+      ],
+      "status": "local-option",
+      "overlay": "docker/optional/storage.compose.yaml"
+    },
+    "reporting": {
+      "requires": [
+        "tenancy"
+      ],
+      "stack": [
+        "ClickHouse",
+        "PostgreSQL"
+      ],
+      "status": "baseline"
+    },
+    "integration": {
+      "requires": [
+        "tenancy"
+      ],
+      "stack": [
+        "REST",
+        "Inbox",
+        "Outbox"
+      ],
+      "status": "baseline"
+    },
+    "search": {
+      "requires": [
+        "tenancy"
+      ],
+      "stack": [
+        "PostgreSQL FTS"
+      ],
+      "status": "baseline"
+    },
+    "quota": {
+      "requires": [
+        "tenancy"
+      ],
+      "stack": [
+        "Atomic PostgreSQL quota"
+      ],
+      "status": "baseline"
+    },
+    "settings": {
+      "requires": [
+        "tenancy"
+      ],
+      "stack": [
+        "Typed settings",
+        "Localization"
+      ],
+      "status": "baseline"
+    },
+    "jobs": {
+      "requires": [
+        "tenancy"
+      ],
+      "stack": [
+        "SQL queue",
+        "Worker"
+      ],
+      "status": "baseline"
+    },
+    "monitoring": {
+      "requires": [],
+      "stack": [
+        "OpenTelemetry",
+        "Prometheus",
+        "Grafana",
+        "Loki",
+        "Tempo"
+      ],
+      "status": "baseline"
+    },
+    "realtime": {
+      "requires": [
+        "identity"
+      ],
+      "stack": [
+        "SignalR",
+        "Redis backplane"
+      ],
+      "status": "planned"
+    },
+    "chat": {
+      "requires": [
+        "realtime",
+        "files"
+      ],
+      "stack": [
+        "PostgreSQL messages",
+        "Outbox"
+      ],
+      "status": "planned"
+    },
+    "multipart": {
+      "requires": [
+        "storage"
+      ],
+      "stack": [
+        "S3 multipart",
+        "ClamAV"
+      ],
+      "status": "planned"
+    },
+    "media": {
+      "requires": [
+        "multipart",
+        "realtime"
+      ],
+      "stack": [
+        "LiveKit",
+        "WebRTC",
+        "TURN",
+        "FFmpeg"
+      ],
+      "status": "planned"
+    },
+    "ai": {
+      "requires": [
+        "multipart",
+        "quota"
+      ],
+      "stack": [
+        "LiteLLM",
+        "pgvector",
+        "SSE"
+      ],
+      "status": "planned"
+    },
+    "voice": {
+      "requires": [
+        "ai",
+        "media"
+      ],
+      "stack": [
+        "STT",
+        "TTS"
+      ],
+      "status": "planned"
+    },
+    "billing": {
+      "requires": [
+        "quota",
+        "integration"
+      ],
+      "stack": [
+        "Usage ledger",
+        "OpenMeter"
+      ],
+      "status": "planned"
+    },
+    "commerce": {
+      "requires": [
+        "search",
+        "billing",
+        "organization"
+      ],
+      "stack": [
+        "Order state machine",
+        "Payment adapter"
+      ],
+      "status": "planned"
+    },
+    "iot": {
+      "requires": [
+        "realtime",
+        "integration"
+      ],
+      "stack": [
+        "EMQX",
+        "MQTT",
+        "TimescaleDB"
+      ],
+      "status": "planned"
+    }
+  },
+  "presets": {
+    "erp": [
+      "organization",
+      "workflow",
+      "audit",
+      "reporting",
+      "notifications",
+      "settings",
+      "jobs"
+    ],
+    "messenger": [
+      "chat",
+      "media",
+      "multipart",
+      "notifications"
+    ],
+    "ai": [
+      "ai",
+      "voice",
+      "billing"
+    ],
+    "saas": [
+      "organization",
+      "billing",
+      "audit",
+      "settings"
+    ],
+    "ecommerce": [
+      "commerce",
+      "notifications",
+      "jobs"
+    ],
+    "iot": [
+      "iot",
+      "monitoring"
+    ]
+  },
+  "profiles": {
+    "starter": [
+      "ASP.NET Core",
+      "Angular",
+      "PostgreSQL",
+      "Docker Compose"
+    ],
+    "enterprise": [
+      "ASP.NET Core",
+      "Angular",
+      "PostgreSQL",
+      "PgBouncer",
+      "Redis",
+      "RabbitMQ",
+      "Docker Compose",
+      "Kubernetes (target)"
+    ],
+    "hyperscale": [
+      "ASP.NET Core",
+      "Angular",
+      "PostgreSQL shards (target)",
+      "PgBouncer",
+      "Redis",
+      "RabbitMQ",
+      "Kubernetes (target)",
+      "Regional cells (target)"
+    ]
+  }
+}
