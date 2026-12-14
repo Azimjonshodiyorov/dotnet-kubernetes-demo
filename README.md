@@ -254,6 +254,8 @@ Yangi volume barcha migratsiyalarni oladi. Mavjud baza uchun [migratsiya ketma-k
 
 ## 7. Kubernetes
 
+[25 ta Kubernetes mavzusi — maqolalar va amaliy mashqlar](docs/guide/devops/05-kubernetes-25.md)
+
 ![Kubernetes topology](docs/images/kubernetes.svg)
 
 ```mermaid

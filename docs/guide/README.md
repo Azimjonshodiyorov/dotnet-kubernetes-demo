@@ -32,6 +32,7 @@ Har bir mavzu mustaqil qo'llanma: nima uchun, vizual oqim, ishlash prinsipi, yan
 - [Fayllarni S3 va MinIO’ga arxivlash](integration/07-object-storage.md)
 - [Docker va Compose](devops/01-docker.md)
 - [Kubernetes core: deployment, service, probes, network](devops/02-kubernetes.md)
+- [Kubernetes bo‘yicha 25 ta maqola va amaliy mashq](devops/05-kubernetes-25.md)
 - [KEDA, Cilium, Istio, MetalLB, Velero va policies](devops/03-advanced-kubernetes.md)
 - [CI/CD, Helm, Argo CD va Terraform](devops/04-delivery.md)
 - [Logs, metrics, traces va alerting](operations/01-observability.md)
