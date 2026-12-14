@@ -1,3 +1,4 @@
+import { ProcessingComponent } from './processing.component';
 import { Component, inject, signal } from '@angular/core';
 import { JsonPipe } from '@angular/common';
 import { HttpClient, HttpErrorResponse } from '@angular/common/http';
@@ -10,7 +11,7 @@ const uuid = /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i;
 
 @Component({
     selector: 'app-enterprise',
-    imports: [JsonPipe],
+    imports: [JsonPipe, ProcessingComponent],
     templateUrl: './enterprise.component.html',
     styleUrl: './enterprise.component.css',
 })

@@ -1,0 +1,44 @@
+# Existing S3-compatible bucket, or combine with storage.compose.yaml for the local lab.
+x-doc-env: &doc-env
+  AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:?Set storage user}
+  AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD:?Set storage password}
+  S3_ENDPOINT: ${DOCUMENT_S3_ENDPOINT:-http://minio:9000}
+  BUCKET: ${DOCUMENT_BUCKET:-demo-archive}
+  MQ_PASSWORD: ${RABBITMQ_PASSWORD:?Set RabbitMQ password}
+services:
+  api:
+    environment:
+      Processing__Url: http://document-api:8000/
+      Processing__Token: ${DOCUMENT_TOKEN:?Set a random 32+ character token}
+    depends_on:
+      document-api: {condition: service_started}
+  document-api:
+    build: ./services/documents
+    environment:
+      <<: *doc-env
+      DOCUMENT_TOKEN: ${DOCUMENT_TOKEN}
+    depends_on: [rabbitmq]
+    mem_limit: 768m
+    restart: unless-stopped
+  document-worker:
+    networks: [default, conversion]
+    build: ./services/documents
+    command: ["python", "worker.py"]
+    environment: *doc-env
+    depends_on: [rabbitmq, gotenberg, clamav]
+    mem_limit: 2g
+    restart: unless-stopped
+  gotenberg:
+    image: gotenberg/gotenberg:8
+    command: ["gotenberg", "--chromium-disable-routes=true"]
+    networks: [conversion]
+    mem_limit: 2g
+  clamav:
+    image: clamav/clamav:stable
+    volumes: [clamdb:/var/lib/clamav]
+    mem_limit: 4g
+volumes:
+  clamdb:
+networks:
+  conversion:
+    internal: true

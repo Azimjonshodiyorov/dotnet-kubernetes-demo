@@ -1,0 +1,6 @@
+__pycache__/
+.venv/
+*.p12
+*.pfx
+*.pem
+*.key

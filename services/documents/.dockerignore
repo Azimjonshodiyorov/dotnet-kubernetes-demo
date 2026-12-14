@@ -1,0 +1,7 @@
+*
+!Dockerfile
+!requirements.txt
+!api.py
+!reports.py
+!storage.py
+!worker.py

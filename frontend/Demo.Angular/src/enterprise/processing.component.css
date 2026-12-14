@@ -1,0 +1,10 @@
+section{padding:20px;background:#f3f8fb;color:#17374a;border:1px solid #c8dce6;border-radius:14px;margin:16px 0;overflow-wrap:anywhere}
+small{letter-spacing:.15em;color:#036963;font-weight:bold}
+fieldset,div:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,215px),1fr));gap:14px;border:0;padding:0;min-width:0}
+div,p{grid-column:1/-1}
+label{display:grid;gap:5px;font-size:14px;margin:8px 0;min-width:0}
+input,select,button{padding:10px;border:1px solid #b9cedb;border-radius:7px;background:white;color:#17374a;min-width:0;font:inherit}
+button{background:#08645e;color:white;cursor:pointer;border:none;margin:6px 0}
+button:disabled{opacity:.55;cursor:default}
+progress{accent-color:#08645e;width:75%}
+p{font-size:14px;line-height:1.5;margin:6px 0}

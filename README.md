@@ -1,5 +1,7 @@
 # .NET Kubernetes Demo
 
+
+**[Hujjatlar va hisobotlar — rasm, MinIO, Excel, PDF, OCR va lokal imzo](docs/DOCUMENTS-UZ.md)**
 **Reusable .NET backend, Angular frontend & cloud-native infrastructure starter template**
 
 .NET 10 · Angular 21 · PostgreSQL 16 + pgvector · PgBouncer · ClickHouse · MCP · Redis · RabbitMQ · Docker · Kubernetes · Helm · Terraform · GitHub Actions · Argo CD · OpenTelemetry

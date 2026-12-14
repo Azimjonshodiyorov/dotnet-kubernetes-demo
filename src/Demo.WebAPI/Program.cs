@@ -8,6 +8,8 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddDemoServices(builder.Configuration, builder.Environment);
+builder.Services.AddHttpClient("processing").ConfigurePrimaryHttpMessageHandler(
+    () => new HttpClientHandler { AllowAutoRedirect = false, UseCookies = false });
 
 var identityEnabled = IdentityExtensions.IsEnabled(builder.Configuration, builder.Environment);
 var app = builder.Build();

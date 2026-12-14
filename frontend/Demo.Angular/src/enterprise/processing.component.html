@@ -1,0 +1,39 @@
+<section>
+    <small>MINIO / RABBITMQ</small>
+    <h3>Hujjat va hisobot yaratish</h3>
+    <fieldset [disabled]="busy()">
+        <label>Amal
+            <select #format (change)="mode.set(format.value)">
+                <option value="xlsx">CSV → Excel</option>
+                <option value="pdf">CSV → PDF va QR</option>
+                <option value="csv">CSV → saralangan CSV</option>
+                <option value="docx">Word → PDF</option>
+                <option value="office">Excel → PDF</option>
+                <option value="text">PDF → matn</option>
+                <option value="ocr">PNG yoki JPG → matn (OCR)</option>
+            </select>
+        </label>
+        <label>Manba fayl
+            <input type="file" (change)="file.set($any($event.target).files[0])" />
+        </label>
+        <div [hidden]="!['csv','pdf','xlsx'].includes(mode())">
+            <label>PDF sarlavhasi<input #title maxlength="44" placeholder="Hisobot" /></label>
+            <label>Ustunlar, vergul bilan<input #cols placeholder="Viloyat,Maktab" /></label>
+            <label>Filtr ustuni<input #filter placeholder="Viloyat" /></label>
+            <label>Aniq qiymat<input #value placeholder="Toshkent" /></label>
+            <label>Guruhlash va sanash<input #group placeholder="Tuman" /></label>
+        </div>
+        <p>CSV UTF-8, ajratgich vergul. Excel va CSV eksporti uchun 10 GiB gacha, boshqa amallar uchun 32 MiB gacha. 32 MiB dan katta CSV antivirusdan o‘tmaydi.</p>
+        <button [disabled]="!file()?.size" (click)="run(title.value,cols.value,filter.value,value.value,group.value)">Tayyorlash</button>
+    </fieldset>
+    @if (progress()) { <progress max="100" [value]="progress()"></progress> {{ progress() }}% }
+    <label>Ish raqami<input #job [value]="id()" placeholder="UUID" [disabled]="busy()" /></label>
+    <button [disabled]="busy()" (click)="check(job.value.trim())">Holatni tekshirish</button>
+    <p role="status">{{ note() }}</p>
+    @if (result(); as item) {
+        @if (item.status === 'ready') {
+            <button [disabled]="busy()" (click)="download()">Yuklab olish · {{ item.extension }} · {{ item.bytes }} bayt</button>
+            <p>SHA-256 · {{ item.sha256 }}</p>
+        }
+    }
+</section>

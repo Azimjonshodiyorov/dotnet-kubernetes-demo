@@ -1,0 +1,4 @@
+-r requirements.txt
+moto[s3]==5.2.7
+openpyxl==3.1.5
+pyHanko==0.38.2
