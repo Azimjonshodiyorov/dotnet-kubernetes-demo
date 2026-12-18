@@ -1,8 +1,9 @@
 # Tekshiruvlar
 
-Repo ildizida Docker talab qilmaydigan testlarni bajaring.
+Repo ildizida Docker talab qilmaydigan testlarni bajaring. Git va PowerShell 7 bilan [hujjatlar tekshiruvi](../../../scripts/check-docs.ps1) Git kuzatayotgan Markdown fayllaridagi mahalliy havolalar va rasmlar mavjudligini tekshiradi. Har bir yangi mavzuni [mundarijaga](../README.md) qo‘shing. CI ham bu tekshiruvni bajaradi. Tashqi URL va sahifa ichidagi sarlavhalar tekshirilmaydi.
 
 ~~~powershell
+pwsh -NoProfile -File scripts/check-docs.ps1
 dotnet restore Demo.sln
 dotnet build Demo.sln -c Release -m:1 --no-restore
 dotnet test Demo.sln -c Release --no-build -m:1 --filter "FullyQualifiedName!~PostgresTests&FullyQualifiedName!~EnterpriseStoreTests&FullyQualifiedName!~EnterpriseRlsTests"

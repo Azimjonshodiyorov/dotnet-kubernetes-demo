@@ -1,5 +1,7 @@
 # OIDC, JWT va ruxsatlar
 
+[API sozlamalarida](../../../src/Demo.WebAPI/Authorization/IdentityExtensions.cs) `Identity__Enabled`, `Identity__Authority` va `Identity__Audience` ustuvor. Tegishli qiymat berilmasa, avvalgi `Auth__Authority` va `Auth__Audience` kalitlari ham ishlaydi. `Auth__LocalDemo` faqat Development muhitida va `Identity__Enabled` berilmaganda hisobga olinadi.
+
 ~~~mermaid
 sequenceDiagram
  Browser->>API: GET /api/auth/config

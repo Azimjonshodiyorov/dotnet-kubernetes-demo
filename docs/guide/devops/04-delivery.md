@@ -6,10 +6,19 @@
 Takrorlanadigan build, delivery va infra.
 
 ## Vizual ishlash prinsipi
+![Delivery pipeline](../../images/cicd.svg)
+
 ```mermaid
-flowchart TD
- Git --> CI --> Registry --> CD --> Cluster
- Git --> ArgoCD --> Cluster
+flowchart LR
+  DEV[Developer] --> PUSH[Git push / PR]
+  PUSH --> CI[CI build + tests]
+  CI --> SMOKE[Compose smoke]
+  SMOKE --> REVIEW[Review]
+  REVIEW -->|Alohida publish| REG[Registry image]
+  REG --> CD[Manual CD workflow]
+  CD --> STAGE[Target cluster]
+  GIT[Git desired state] --> ARGO[Argo CD manual sync]
+  ARGO --> STAGE
 ```
 
 ## Qanday ishlaydi?

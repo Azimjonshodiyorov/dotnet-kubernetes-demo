@@ -6,6 +6,9 @@
 Biznes qoidalarini framework va DBdan mustaqil saqlaydi.
 
 ## Vizual ishlash prinsipi
+
+![Qatlamlar va ularning vazifalari](../../images/clean-architecture.svg)
+
 ```mermaid
 flowchart TD
  WebAPI --> Application --> Domain
