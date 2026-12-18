@@ -38,6 +38,8 @@ Skript yangi `.env` uchun lokal parollar yaratadi. Mavjud faylni saqlaydi. Eski 
 |---|---|
 | So‘rovni kod bo‘ylab kuzatish | [API va Worker](docs/architecture.md) · [Qatlamlar](docs/architecture/repository-layout.md) · [Angular](frontend/Demo.Angular/README.md) |
 | Bazani o‘rganish | [Jadvallar va diagrammalar](docs/database/ARCHITECTURE-UZ.md) · [Sxemani tekshirish](database/inspect.sql) |
+| Fayl va hisobotlar bilan ishlash | [MinIO, Excel, PDF, OCR va lokal imzo](docs/DOCUMENTS-UZ.md) |
+| Kubernetes’ni o‘rganish | [25 ta maqola va amaliy mashq](docs/guide/devops/05-kubernetes-25.md) |
 | Ruxsatlarni sozlash | [Keycloak va JWT](docs/guide/backend/10-identity-implementation.md) · [Enterprise modullari](docs/enterprise/modules.md) |
 | Xatoni topish va tiklash | [Monitoring](observability/README.md) · [API](docs/runbooks/api-errors.md) · [PostgreSQL](docs/runbooks/postgres.md) · [Zaxiradan tiklash](docs/OPERATIONS-UZ.md) |
 | Serverga tayyorlash | [Kubernetes va Helm](docs/deployment.md) · [Terraform](terraform/README.md) · [Tayyorlik mezonlari](docs/standards/readiness.md) |
@@ -45,3 +47,7 @@ Skript yangi `.env` uchun lokal parollar yaratadi. Mavjud faylni saqlaydi. Eski 
 ## Texnologiyalarni tanlash
 
 [Mahalliy portal](platform/README.md) orqali komponentlarni tanlab, loyiha rejasini eksport qilish mumkin. Repo ildizida `python -m http.server 8090 --bind 127.0.0.1` buyrug‘ini bajaring va [portalni oching](http://127.0.0.1:8090/platform/). [Laboratoriyalar](labs/README.md) alohida ishga tushiriladi. [Katta yuklama uchun arxitektura](docs/enterprise/scale-100m.md) loyihalash misoli bo‘lib, o‘lchangan unumdorlikni bildirmaydi.
+
+[Adaptive Project Builder v2](platform/README.md#adaptive-project-builder-v2--first-implementation) tanlangan imkoniyatlar uchun bog‘liqliklarni hisoblaydi. Keycloak va MinIO uchun mavjud Compose fayllarini tanlaydi. Faqat rejalashtirilgan imkoniyat tanlansa, generator odatda to‘xtaydi.
+
+[Arxitektura atlasi](docs/architecture/hyperscale/README.md) · [Modul uchun texnologiya tanlash](docs/architecture/hyperscale/modules.md) · [Hodisalarni boshqarish](docs/architecture/hyperscale/operations.md). Interaktiv xaritani ko‘rish uchun [atlas.html](docs/architecture/hyperscale/atlas.html) faylini lokal brauzerda oching.

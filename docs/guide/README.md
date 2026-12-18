@@ -47,6 +47,7 @@
 
 - [Docker va Compose](devops/01-docker.md)
 - [Kubernetes core: deployment, service, probes, network](devops/02-kubernetes.md)
+- [Kubernetes bo‘yicha 25 ta maqola va amaliy mashq](devops/05-kubernetes-25.md)
 - [KEDA, Cilium, Istio, MetalLB, Velero va policies](devops/03-advanced-kubernetes.md)
 - [CI/CD, Helm, Argo CD va Terraform](devops/04-delivery.md)
 - [Serverga o‘rnatish](../deployment.md)
@@ -63,6 +64,7 @@
 
 ## Enterprise va standartlar
 
+- [Hujjatlar, OCR va hisobotlar](../DOCUMENTS-UZ.md) · [Arxitektura atlasi](../architecture/hyperscale/README.md) · [Loyiha generatori](../../platform/README.md)
 - [Backend](../enterprise/backend.md) · [PostgreSQL](../enterprise/database.md) · [Infratuzilma](../enterprise/infrastructure.md)
 - [Dasturchi qo‘llanmasi](../enterprise/handbook.md) · [Texnologiya tanlash](../enterprise/technology-adoption.md)
 - [Muhandislik standartlari](../standards/README.md) · [.NET versiyasini yangilash](../standards/dotnet-upgrade.md) · [Serverga tayyorlik](../standards/readiness.md)

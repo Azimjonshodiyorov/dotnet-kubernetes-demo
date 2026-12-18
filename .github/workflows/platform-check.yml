@@ -1,9 +1,9 @@
 name: Enterprise platform checks
 on:
   push:
-    paths: ['platform/**', 'labs/**', '.github/workflows/platform-check.yml']
+    paths: ['platform/**', 'labs/**', '.template.config/**', '.github/workflows/platform-check.yml']
   pull_request:
-    paths: ['platform/**', 'labs/**', '.github/workflows/platform-check.yml']
+    paths: ['platform/**', 'labs/**', '.template.config/**', '.github/workflows/platform-check.yml']
 permissions:
   contents: read
 jobs:
@@ -19,3 +19,16 @@ jobs:
       - run: python platform/cli.py capacity
       - run: node --check platform/app.js
       - run: python platform/cli.py module --entity Course --plural Courses
+
+      - run: python platform/cli.py blueprint --name Atlas --kind erp --profile enterprise --include storage --out "$RUNNER_TEMP/atlas-plan.json"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Generate renamed starter and compile
+        run: |
+          set -euo pipefail
+          python platform/cli.py build --plan "$RUNNER_TEMP/atlas-plan.json" --out "$RUNNER_TEMP/Atlas"
+          cd "$RUNNER_TEMP/Atlas"
+          dotnet build -c Release
+          cp .env.example .env
+          docker compose -f docker-compose.yml -f docker/optional/keycloak.compose.yaml -f docker/optional/storage.compose.yaml config --quiet

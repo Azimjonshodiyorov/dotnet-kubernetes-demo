@@ -9,6 +9,9 @@ namespace Demo.WebAPI.Controllers.Enterprise;
 public abstract class EnterpriseControllerBase(IEnterpriseStore store, IConfiguration configuration,
     IHostEnvironment environment) : ControllerBase
 {
+    protected IConfiguration Settings => configuration;
+    protected bool IsDevelopment => environment.IsDevelopment();
+
     protected EnterpriseScope Scope()
     {
         if (environment.IsDevelopment() && configuration.GetValue<bool>("Enterprise:LocalLab") &&

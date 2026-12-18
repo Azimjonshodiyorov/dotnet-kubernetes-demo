@@ -6,6 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 from scaffold import preview, apply
+from blueprint import CATALOG as BLUEPRINT, resolve, generate, write_blueprint
 
 ROOT = Path(__file__).resolve().parents[1]
 CATALOG = json.loads((ROOT / "platform/catalog.json").read_text(encoding="utf-8"))
@@ -52,6 +53,18 @@ def main():
     new = subs.add_parser("new")
     new.add_argument("--plan", type=Path, required=True)
     new.add_argument("--out", type=Path, required=True)
+    bp = subs.add_parser("blueprint")
+    bp.add_argument("--name", required=True)
+    bp.add_argument("--kind", choices=BLUEPRINT["presets"], required=True)
+    bp.add_argument("--profile", choices=BLUEPRINT["profiles"], default="starter")
+    bp.add_argument("--include", default="")
+    bp.add_argument("--exclude", default="")
+    bp.add_argument("--no-preset", action="store_true")
+    bp.add_argument("--out", type=Path, required=True)
+    build = subs.add_parser("build")
+    build.add_argument("--plan", type=Path, required=True)
+    build.add_argument("--out", type=Path, required=True)
+    build.add_argument("--allow-planned", action="store_true")
     module = subs.add_parser("module")
     module.add_argument("--entity", required=True)
     module.add_argument("--plural", required=True)
@@ -66,6 +79,14 @@ def main():
         elif args.command == "plan":
             result = plan(args.name, [x.strip() for x in args.features.split(",") if x.strip()])
             write_new(args.out, result)
+        elif args.command == "blueprint":
+            split = lambda value: [x.strip() for x in value.split(",") if x.strip()]
+            result = resolve(args.name, args.kind, args.profile, split(args.include),
+                             split(args.exclude), use_preset=not args.no_preset)
+            write_blueprint(args.out, result)
+        elif args.command == "build":
+            result = generate(json.loads(args.plan.read_text(encoding="utf-8")), args.out,
+                              allow_planned=args.allow_planned)
         elif args.command == "module":
             files = preview(args.project, args.entity, args.plural)
             if args.apply:

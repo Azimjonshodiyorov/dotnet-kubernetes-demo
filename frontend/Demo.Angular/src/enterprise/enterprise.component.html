@@ -21,6 +21,7 @@
         </nav>
         <div class="content">
             <h3>{{ selected().title }}</h3>
+            @if (selected().path === "reports") { <app-processing /> }
             <div class="toolbar">
                 @if (selected().path.includes('{id}')) {
                     <input
